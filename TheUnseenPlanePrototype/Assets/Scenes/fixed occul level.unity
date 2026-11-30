@@ -3623,7 +3623,7 @@ MonoBehaviour:
   occlusionMask:
     serializedVersion: 2
     m_Bits: 64
-  castRadius: 0.2
+  castRadius: 0.3
   triggerInteraction: 1
   fadedOpacity: 0.3
   fadeInSpeed: 8
