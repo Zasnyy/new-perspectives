@@ -16,6 +16,10 @@ public class EnemyMovement : MonoBehaviour
     [SerializeField] private float depthCorrectionSpeed = 2.5f;
     [SerializeField] private float depthTolerance = 0.15f;
 
+    [Header("Starting Depth")]
+    private float startingDepth;
+    private bool startingDepthInitialized;
+
     private CharacterController controller;
 
     private PerspectiveMode currentPerspective =
@@ -31,6 +35,33 @@ public class EnemyMovement : MonoBehaviour
         controller = GetComponent<CharacterController>();
     }
 
+    private void Start()
+    {
+        if (twoDPlane == null)
+        {
+            Debug.LogError(
+                "EnemyMovement: 2D Plane not assigned.",
+                this
+            );
+            return;
+        }
+
+        // Save the enemy's original depth relative to Plane2D.
+        Vector3 planeNormal = twoDPlane.forward.normalized;
+
+        startingDepth = Vector3.Dot(
+            transform.position - twoDPlane.position,
+            planeNormal
+        );
+
+        startingDepthInitialized = true;
+
+        Debug.Log("ENEMY STARTING POSITION: " + transform.position);
+        Debug.Log("SAVED STARTING DEPTH: " + startingDepth);
+        Debug.Log("PLANE POSITION: " + twoDPlane.position);
+        Debug.Log("PLANE NORMAL: " + planeNormal);
+    }
+
     private void Update()
     {
         ApplyGravity();
@@ -39,91 +70,119 @@ public class EnemyMovement : MonoBehaviour
     public void SetPerspective(PerspectiveMode mode)
     {
         currentPerspective = mode;
+
+        Debug.Log("Enemy movement perspective: " + mode);
     }
 
     public void MoveTowards(Transform target)
     {
-        if (!movementEnabled || target == null)
+        if (!movementEnabled || target == null || !controller.enabled)
             return;
-
-        Vector3 direction;
 
         if (currentPerspective == PerspectiveMode.TwoD)
         {
-            direction = Get2DMovementDirection(target);
+            MoveIn2D(target);
         }
         else
         {
-            direction = Get3DMovementDirection(target);
+            MoveIn3D(target);
         }
-
-        direction = Vector3.ClampMagnitude(direction, 1f);
-
-        Vector3 velocity = direction * moveSpeed;
-
-
-        velocity.y = 0f;
-
-        controller.Move(velocity * Time.deltaTime);
-
-        RotateTowards(direction);
     }
 
-    private Vector3 Get2DMovementDirection(Transform target)
+    // ==========================================
+    // 2D MOVEMENT AND DEPTH CORRECTION
+    // ==========================================
+
+    private void MoveIn2D(Transform target)
     {
-        if (twoDPlane == null)
-        {
-            Debug.LogError("EnemyMovement: 2D Plane not assigned.", this);
-            return Vector3.zero;
-        }
+        if (twoDPlane == null || !startingDepthInitialized)
+            return;
 
         Vector3 planeNormal = twoDPlane.forward.normalized;
 
         Vector3 planeRight = Vector3.ProjectOnPlane(
             twoDPlane.right,
-            Vector3.up).normalized;
+            Vector3.up
+        ).normalized;
 
-        // Calculate the player's position projected onto the 2D plane.
+        // Project player position onto the 2D plane.
         Vector3 targetOffset = target.position - twoDPlane.position;
 
         Vector3 projectedTarget = twoDPlane.position +
             Vector3.ProjectOnPlane(targetOffset, planeNormal);
 
-        // Only move along the 2D horizontal axis.
+        // Calculate horizontal direction towards player.
         Vector3 planarDifference =
             projectedTarget - transform.position;
 
-        float horizontalDirection = Vector3.Dot(
+        float horizontalDifference = Vector3.Dot(
             planarDifference,
-            planeRight);
+            planeRight
+        );
 
-        Vector3 movement = planeRight *
-            Mathf.Sign(horizontalDirection);
-
-        // Move toward the plane if the enemy is too far away from it.
-        float currentDepth = Vector3.Dot(
-            transform.position - twoDPlane.position,
-            planeNormal);
-
-        if (Mathf.Abs(currentDepth) > depthTolerance)
+        // Move horizontally towards player.
+        if (Mathf.Abs(horizontalDifference) > 0.05f)
         {
-            movement += -planeNormal *
-                Mathf.Sign(currentDepth) *
-                depthCorrectionSpeed / moveSpeed;
+            Vector3 horizontalMovement =
+                planeRight *
+                Mathf.Sign(horizontalDifference) *
+                moveSpeed *
+                Time.deltaTime;
+
+            controller.Move(horizontalMovement);
         }
 
-        return movement;
+        // Recalculate depth after horizontal movement.
+        float currentDepth = Vector3.Dot(
+            transform.position - twoDPlane.position,
+            planeNormal
+        );
+
+        // Compare current depth with original starting depth.
+        float depthDifference = startingDepth - currentDepth;
+
+        // Correct depth independently.
+        if (Mathf.Abs(depthDifference) > depthTolerance)
+        {
+            float correction = Mathf.Sign(depthDifference) *
+                Mathf.Min(
+                    Mathf.Abs(depthDifference),
+                    depthCorrectionSpeed * Time.deltaTime
+                );
+
+            Vector3 depthMovement = planeNormal * correction;
+
+            // Collision-aware movement towards original depth.
+            controller.Move(depthMovement);
+        }
+
+        // Face the player.
+        RotateTowards(planeRight * horizontalDifference);
     }
 
-    private Vector3 Get3DMovementDirection(Transform target)
+    // ==========================================
+    // 3D MOVEMENT
+    // ==========================================
+
+    private void MoveIn3D(Transform target)
     {
         Vector3 direction = target.position - transform.position;
 
         // Keep horizontal movement on the ground.
         direction.y = 0f;
 
-        return direction.normalized;
+        direction = direction.normalized;
+
+        Vector3 velocity = direction * moveSpeed;
+
+        controller.Move(velocity * Time.deltaTime);
+
+        RotateTowards(direction);
     }
+
+    // ==========================================
+    // GRAVITY
+    // ==========================================
 
     private void ApplyGravity()
     {
@@ -135,10 +194,14 @@ public class EnemyMovement : MonoBehaviour
 
         verticalVelocity += gravity * Time.deltaTime;
 
-        // Gravity is applied separately from horizontal movement.
         controller.Move(
-            Vector3.up * verticalVelocity * Time.deltaTime);
+            Vector3.up * verticalVelocity * Time.deltaTime
+        );
     }
+
+    // ==========================================
+    // ROTATION
+    // ==========================================
 
     private void RotateTowards(Vector3 direction)
     {
@@ -147,12 +210,14 @@ public class EnemyMovement : MonoBehaviour
         if (direction.sqrMagnitude < 0.001f)
             return;
 
-        Quaternion targetRotation = Quaternion.LookRotation(direction);
+        Quaternion targetRotation =
+            Quaternion.LookRotation(direction);
 
         transform.rotation = Quaternion.Slerp(
             transform.rotation,
             targetRotation,
-            turnSpeed * Time.deltaTime);
+            turnSpeed * Time.deltaTime
+        );
     }
 
     public void FaceTarget(Transform target)
@@ -161,6 +226,7 @@ public class EnemyMovement : MonoBehaviour
             return;
 
         Vector3 direction = target.position - transform.position;
+
         direction.y = 0f;
 
         if (direction.sqrMagnitude < 0.001f)
@@ -168,21 +234,24 @@ public class EnemyMovement : MonoBehaviour
 
         transform.rotation = Quaternion.LookRotation(direction);
     }
+
+    // ==========================================
+    // DISTANCE CALCULATIONS
+    // ==========================================
+
     public float Get2DPlanarDistance(Transform target)
-{
-    if (twoDPlane == null || target == null)
-        return Mathf.Infinity;
-
-    Vector3 normal = twoDPlane.forward.normalized;
-
-    Vector3 difference = target.position - transform.position;
-
-    return Vector3.ProjectOnPlane(difference, normal).magnitude;
-}
-
-    public void SetMovementEnabled(bool enabled)
     {
-        movementEnabled = enabled;
+        if (twoDPlane == null || target == null)
+            return Mathf.Infinity;
+
+        Vector3 normal = twoDPlane.forward.normalized;
+
+        Vector3 difference = target.position - transform.position;
+
+        return Vector3.ProjectOnPlane(
+            difference,
+            normal
+        ).magnitude;
     }
 
     public float GetDepthDifference(Transform target)
@@ -194,12 +263,23 @@ public class EnemyMovement : MonoBehaviour
 
         float enemyDepth = Vector3.Dot(
             transform.position - twoDPlane.position,
-            normal);
+            normal
+        );
 
         float targetDepth = Vector3.Dot(
             target.position - twoDPlane.position,
-            normal);
+            normal
+        );
 
         return Mathf.Abs(enemyDepth - targetDepth);
+    }
+
+    // ==========================================
+    // MOVEMENT CONTROL
+    // ==========================================
+
+    public void SetMovementEnabled(bool enabled)
+    {
+        movementEnabled = enabled;
     }
 }
