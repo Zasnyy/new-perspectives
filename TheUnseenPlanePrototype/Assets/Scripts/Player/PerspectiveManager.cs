@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// Manages the active gameplay perspective, its camera, and geometry visuals.
@@ -41,6 +43,10 @@ public class PerspectiveManager : MonoBehaviour
 
     private static readonly int BlockedPropertyId =
         Shader.PropertyToID("_Blocked");
+
+    // Stores each renderer's original shadow casting configuration.
+    private readonly Dictionary<Renderer, ShadowCastingMode> originalShadowModes = 
+        new Dictionary<Renderer, ShadowCastingMode>();
 
     private Renderer[] twoDGeometryRenderers = Array.Empty<Renderer>();
     private Renderer[] threeDGeometryRenderers = Array.Empty<Renderer>();
@@ -222,6 +228,7 @@ public class PerspectiveManager : MonoBehaviour
         foreach (Renderer geometryRenderer in renderers)
         {
             SetRendererFloat(geometryRenderer, InactivePropertyId, inactive ? 1f : 0f);
+            UpdateShadowCasting(geometryRenderer, inactive);
         }
     }
 
@@ -362,6 +369,28 @@ public class PerspectiveManager : MonoBehaviour
         }
 
         currentlyHighlightedRenderer = null;
+    }
+
+    /// <summary>
+    /// Disables shadow casting for inactive geometry and restores the
+    /// renderer's original setting when the geometry becomes active.
+    /// </summary>
+    private void UpdateShadowCasting(Renderer renderer, bool isInactive)
+    {
+        if (renderer == null)
+            return;
+
+        // Remember the original setting only once.
+        if (!originalShadowModes.ContainsKey(renderer))
+        {
+            originalShadowModes.Add(
+                renderer,
+                renderer.shadowCastingMode);
+        }
+
+        renderer.shadowCastingMode = isInactive
+            ? ShadowCastingMode.Off
+            : originalShadowModes[renderer];
     }
 
     /// <summary>

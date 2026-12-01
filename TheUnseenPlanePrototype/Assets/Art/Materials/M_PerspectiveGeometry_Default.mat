@@ -61,6 +61,7 @@ Material:
     - _Camera_Fade: 0
     - _Inactive: 0
     - _Inactive_Emission_Strength: 0.15
+    - _Inactive_Opacity: 0.6
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
