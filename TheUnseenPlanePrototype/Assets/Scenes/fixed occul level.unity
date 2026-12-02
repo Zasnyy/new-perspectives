@@ -263,7 +263,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &17188202
 BoxCollider:
@@ -879,7 +879,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &180053701
 BoxCollider:
@@ -991,7 +991,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &200469334
 BoxCollider:
@@ -2786,7 +2786,7 @@ Transform:
   m_LocalScale: {x: 1, y: 4.7926636, z: 137.79759}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 90.052, z: 0}
 --- !u!65 &477126216
 BoxCollider:
@@ -2898,7 +2898,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &486014946
 BoxCollider:
@@ -3790,7 +3790,18 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1417706675}
+  - {fileID: 2039240206}
+  - {fileID: 768106572}
+  - {fileID: 486014945}
+  - {fileID: 2121763501}
+  - {fileID: 999537127}
+  - {fileID: 1281703609}
+  - {fileID: 200469333}
+  - {fileID: 17188201}
+  - {fileID: 180053700}
+  - {fileID: 2062620005}
   m_Father: {fileID: 1795513248}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &695591551
@@ -4046,10 +4057,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.0010589501, z: -0, w: 0.9999995}
   m_LocalPosition: {x: -3.03, y: 2.18, z: -4.12}
-  m_LocalScale: {x: 1, y: 4.4037, z: 7.8036838}
+  m_LocalScale: {x: 1, y: 4.4037, z: 7.803684}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 0.121, z: 0}
 --- !u!65 &716370945
 BoxCollider:
@@ -4497,7 +4508,7 @@ Transform:
   m_LocalScale: {x: 7.4500055, y: 1.271552, z: 7.9152255}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &762932650
 BoxCollider:
@@ -4609,7 +4620,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &768106573
 BoxCollider:
@@ -5853,7 +5864,11 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 477126215}
+  - {fileID: 762932649}
+  - {fileID: 716370944}
+  - {fileID: 1033747250}
   m_Father: {fileID: 1795513248}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &999537126
@@ -5888,7 +5903,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &999537128
 BoxCollider:
@@ -5997,10 +6012,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.0010589501, z: -0, w: 0.9999995}
   m_LocalPosition: {x: -3.03, y: 2.18, z: 3.98}
-  m_LocalScale: {x: 1, y: 4.4037, z: 7.6631217}
+  m_LocalScale: {x: 1, y: 4.4037, z: 7.6631236}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 0.121, z: 0}
 --- !u!65 &1033747251
 BoxCollider:
@@ -7587,7 +7602,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1281703610
 BoxCollider:
@@ -8114,7 +8129,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1417706676
 BoxCollider:
@@ -9979,22 +9994,7 @@ Transform:
   - {fileID: 965403684}
   - {fileID: 833067793}
   - {fileID: 678606848}
-  - {fileID: 1417706675}
-  - {fileID: 2039240206}
-  - {fileID: 768106572}
-  - {fileID: 486014945}
-  - {fileID: 2121763501}
-  - {fileID: 999537127}
-  - {fileID: 1281703609}
-  - {fileID: 200469333}
-  - {fileID: 17188201}
-  - {fileID: 180053700}
-  - {fileID: 2062620005}
   - {fileID: 991768824}
-  - {fileID: 477126215}
-  - {fileID: 762932649}
-  - {fileID: 716370944}
-  - {fileID: 1033747250}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1871991997
@@ -10326,7 +10326,7 @@ MonoBehaviour:
   blockedFlashDuration: 0.35
   transitionOverlay: {fileID: 790816166}
   fadeDuration: 0.15
-  startingPerspective: 1
+  startingPerspective: 0
   lockCursorDuringGameplay: 1
 --- !u!114 &1886274211
 MonoBehaviour:
@@ -11179,7 +11179,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &2039240207
 BoxCollider:
@@ -11291,7 +11291,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &2062620006
 BoxCollider:
@@ -11515,7 +11515,7 @@ Transform:
   m_LocalScale: {x: 1.2909327, y: 1.271552, z: 0.7280827}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1795513248}
+  m_Father: {fileID: 678606848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &2121763502
 BoxCollider:
