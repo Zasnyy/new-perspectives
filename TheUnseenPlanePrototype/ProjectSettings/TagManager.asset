@@ -3,7 +3,8 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - CameraOccluder
   layers:
   - Default
   - TransparentFX
@@ -12,11 +13,11 @@ TagManager:
   - Water
   - UI
   - Damageable
-  - 
-  - 
-  - 
-  - 
-  - 
+  - SharedGeometry
+  - TwoDGeometry
+  - ThreeDGeometry
+  - Player2D
+  - Player3D
   - 
   - 
   - 
