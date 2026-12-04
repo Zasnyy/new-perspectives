@@ -148,8 +148,7 @@ public class EnemyAIController : MonoBehaviour
 
         float distance = GetAttackDistance();
 
-        // Prioritize the slam when it is available
-        // and the player is within its trigger range.
+        // Prioritize ground slam when available.
 
         if (distance <= slamTriggerRange &&
             Time.time >= nextSlamTime)
@@ -160,7 +159,7 @@ public class EnemyAIController : MonoBehaviour
             return;
         }
 
-        // Existing basic attack logic
+        // Existing basic attack logic.
 
         bool canAttack = distance <= attackRange;
 
@@ -215,13 +214,21 @@ public class EnemyAIController : MonoBehaviour
 
     private void UpdateSlamTelegraph()
     {
-        stateTimer += Time.deltaTime;
+        // Keep the enemy facing the player.
 
-        // Keep the enemy facing the player during preparation
         if (target != null && movement != null)
         {
             movement.FaceTarget(target);
         }
+
+        // Keep the red visual aligned with the actual hitbox.
+
+        if (combat != null)
+        {
+            combat.UpdateSlamTelegraphVisual(target);
+        }
+
+        stateTimer += Time.deltaTime;
 
         if (stateTimer >= slamTelegraphDuration)
         {
@@ -310,6 +317,15 @@ public class EnemyAIController : MonoBehaviour
         if (currentState == newState)
             return;
 
+        // Hide the visual whenever we leave the telegraph state.
+
+        if (currentState == EnemyAIState.SlamTelegraph &&
+            newState != EnemyAIState.SlamTelegraph)
+        {
+            if (combat != null)
+                combat.HideSlamTelegraph();
+        }
+
         currentState = newState;
         stateTimer = 0f;
 
@@ -337,10 +353,16 @@ public class EnemyAIController : MonoBehaviour
                 if (movement != null)
                     movement.SetMovementEnabled(false);
 
-                // Start the cooldown when the slam begins preparing
+                // Start cooldown.
+
                 nextSlamTime = Time.time + slamCooldown;
 
                 slamExecuted = false;
+
+                // Show the red warning block.
+
+                if (combat != null)
+                    combat.ShowSlamTelegraph(target);
 
                 break;
 
@@ -355,6 +377,9 @@ public class EnemyAIController : MonoBehaviour
 
                 if (movement != null)
                     movement.SetMovementEnabled(false);
+
+                if (combat != null)
+                    combat.HideSlamTelegraph();
 
                 break;
         }

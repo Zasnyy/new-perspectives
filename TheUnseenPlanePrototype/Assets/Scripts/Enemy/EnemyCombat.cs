@@ -23,6 +23,9 @@ public class EnemyCombat : MonoBehaviour
     [SerializeField] private float slamHeight = 4.5f;
     [SerializeField] private float slamDepth = 1.2f;
 
+    [Header("Slam Telegraph Visual")]
+    [SerializeField] private GameObject slamTelegraphVisual;
+
     [Header("References")]
     [SerializeField] private Transform twoDPlane;
 
@@ -65,7 +68,9 @@ public class EnemyCombat : MonoBehaviour
     {
         if (twoDPlane == null)
         {
-            Debug.LogError("EnemyCombat: 2D Plane not assigned.", this);
+            Debug.LogError(
+                "EnemyCombat: 2D Plane not assigned.",
+                this);
             return;
         }
 
@@ -149,6 +154,9 @@ public class EnemyCombat : MonoBehaviour
             return;
         }
 
+        // Hide the warning when the actual slam executes.
+        HideSlamTelegraph();
+
         hasSlammedThisAttack = true;
 
         PerformSlamAttack(target);
@@ -162,7 +170,6 @@ public class EnemyCombat : MonoBehaviour
             twoDPlane.right,
             Vector3.up).normalized;
 
-        // Determine which direction the enemy is facing
         float facingDirection = Vector3.Dot(
             transform.forward,
             planeRight);
@@ -176,7 +183,6 @@ public class EnemyCombat : MonoBehaviour
 
         float directionSign = Mathf.Sign(facingDirection);
 
-        // Calculate the attack center on the original 2D plane
         Vector3 attackCenter = transform.position;
 
         float currentDepth = Vector3.Dot(
@@ -185,12 +191,10 @@ public class EnemyCombat : MonoBehaviour
 
         attackCenter -= planeNormal * currentDepth;
 
-        // Extend the attack forward
         attackCenter += planeRight *
                         directionSign *
                         (slamWidth * 0.5f);
 
-        // Give the attack sufficient vertical coverage
         attackCenter += Vector3.up * (slamHeight * 0.5f);
 
         Quaternion attackRotation = Quaternion.LookRotation(
@@ -202,7 +206,6 @@ public class EnemyCombat : MonoBehaviour
             slamHeight * 0.5f,
             slamDepth * 0.5f);
 
-        // Detect players inside the slam volume
         Collider[] hits = Physics.OverlapBox(
             attackCenter,
             halfExtents,
@@ -213,6 +216,88 @@ public class EnemyCombat : MonoBehaviour
         CheckForPlayerHit(hits, target, slamDamage);
 
         Debug.Log("Enemy performed Ground Slam!");
+    }
+
+    // ==========================================
+    // SLAM TELEGRAPH VISUAL
+    // ==========================================
+
+    public void ShowSlamTelegraph(Transform target)
+    {
+        if (slamTelegraphVisual == null)
+        {
+            Debug.LogWarning(
+                "Slam Telegraph Visual is not assigned.",
+                this);
+            return;
+        }
+
+        slamTelegraphVisual.SetActive(true);
+
+        UpdateSlamTelegraphVisual(target);
+    }
+
+    
+public void UpdateSlamTelegraphVisual(Transform target)
+{
+    if (slamTelegraphVisual == null || twoDPlane == null)
+        return;
+
+    Vector3 planeNormal = twoDPlane.forward.normalized;
+
+    Vector3 planeRight = Vector3.ProjectOnPlane(
+        twoDPlane.right,
+        Vector3.up).normalized;
+
+    float facingDirection = Vector3.Dot(
+        transform.forward,
+        planeRight);
+
+    if (Mathf.Abs(facingDirection) < 0.01f && target != null)
+    {
+        facingDirection = Vector3.Dot(
+            target.position - transform.position,
+            planeRight);
+    }
+
+    float directionSign = Mathf.Sign(facingDirection);
+
+    // Project the enemy onto the original 2D plane.
+    Vector3 center = transform.position;
+
+    float currentDepth = Vector3.Dot(
+        center - twoDPlane.position,
+        planeNormal);
+
+    center -= planeNormal * currentDepth;
+
+    // Position the warning zone in front of the enemy.
+    center += planeRight *
+              directionSign *
+              (slamWidth * 0.5f);
+
+    // Place the visual on the ground.
+    center.y = twoDPlane.position.y + 0.03f;
+
+    // Rotate it so it lies flat.
+    slamTelegraphVisual.transform.SetPositionAndRotation(
+        center,
+        Quaternion.identity);
+
+    // Visual only: 70% of the actual hitbox dimensions.
+    slamTelegraphVisual.transform.localScale = new Vector3(
+        slamWidth * 0.7f,
+        0.05f,
+        slamDepth * 0.7f);
+}
+
+
+    public void HideSlamTelegraph()
+    {
+        if (slamTelegraphVisual != null)
+        {
+            slamTelegraphVisual.SetActive(false);
+        }
     }
 
     // ==========================================
@@ -251,7 +336,8 @@ public class EnemyCombat : MonoBehaviour
             damage,
             SendMessageOptions.DontRequireReceiver);
 
-        Debug.Log("Enemy hit player for " + damage + " damage.");
+        Debug.Log(
+            "Enemy hit player for " + damage + " damage.");
     }
 
     // ==========================================
@@ -298,7 +384,10 @@ public class EnemyCombat : MonoBehaviour
                 Vector3.up * 0.5f;
 
             Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(center, attackRadius3D);
+
+            Gizmos.DrawWireSphere(
+                center,
+                attackRadius3D);
         }
 
         // Slam hitbox visualization
@@ -310,8 +399,14 @@ public class EnemyCombat : MonoBehaviour
                 twoDPlane.right,
                 Vector3.up).normalized;
 
-            float direction = Mathf.Sign(
-                Vector3.Dot(transform.forward, right));
+            float facing = Vector3.Dot(
+                transform.forward,
+                right);
+
+            if (Mathf.Abs(facing) < 0.01f)
+                facing = 1f;
+
+            float direction = Mathf.Sign(facing);
 
             Vector3 center = transform.position;
 
@@ -321,7 +416,10 @@ public class EnemyCombat : MonoBehaviour
 
             center -= normal * depth;
 
-            center += right * direction * (slamWidth * 0.5f);
+            center += right *
+                      direction *
+                      (slamWidth * 0.5f);
+
             center += Vector3.up * (slamHeight * 0.5f);
 
             Quaternion rotation = Quaternion.LookRotation(
