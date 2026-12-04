@@ -1,7 +1,8 @@
 
+using System;
 using UnityEngine;
 
-public class EnemyHealth : MonoBehaviour
+public class EnemyHealth : MonoBehaviour, IDamageable
 {
     [Header("Health")]
     [SerializeField] private float maxHealth = 100f;
@@ -12,6 +13,9 @@ public class EnemyHealth : MonoBehaviour
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
     public bool IsDead => isDead;
+
+    public event Action<float, float> HealthChanged;
+    public event Action Died;
 
     private void Awake()
     {
@@ -26,6 +30,8 @@ public class EnemyHealth : MonoBehaviour
         currentHealth = Mathf.Max(
             0f,
             currentHealth - damage);
+
+        HealthChanged?.Invoke(currentHealth, maxHealth);
 
         Debug.Log(
             $"{gameObject.name} received {damage} damage. " +
@@ -66,6 +72,10 @@ public class EnemyHealth : MonoBehaviour
 
         if (controller != null)
             controller.enabled = false;
+
+        Died?.Invoke();
+
+        Destroy(gameObject);
 
         // Death animation and ragdoll can be added later.
     }

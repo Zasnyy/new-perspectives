@@ -6383,6 +6383,8 @@ MonoBehaviour:
   followSharpness: 12
   lookAtTarget: 0
   lookAtOffset: {x: 0, y: 1, z: 0}
+  lockWorldZ: 0
+  fixedWorldZ: -10
 --- !u!114 &842783943
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11902,11 +11904,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fe5571c1fac4d34ea0ec0da71b484f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
-  target: {fileID: 1886274209}
+  target: {fileID: 82060614}
   worldOffset: {x: 0, y: 0, z: -10}
   followSharpness: 10
   lookAtTarget: 0
   lookAtOffset: {x: 0, y: 1, z: 0}
+  lockWorldZ: 1
+  fixedWorldZ: -10
 --- !u!1 &1772500835
 GameObject:
   m_ObjectHideFlags: 0
@@ -12395,6 +12399,7 @@ MonoBehaviour:
   lookActionName: Look
   jumpActionName: Jump
   switchActionName: SwitchPerspective
+  attackActionName: Attack
 --- !u!143 &1886274208
 CharacterController:
   m_ObjectHideFlags: 0
