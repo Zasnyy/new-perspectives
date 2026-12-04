@@ -131,7 +131,7 @@ GameObject:
   - component: {fileID: 44564004}
   - component: {fileID: 44564003}
   - component: {fileID: 44564002}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: EnemyModel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -276,7 +276,7 @@ GameObject:
   - component: {fileID: 137419896}
   - component: {fileID: 137419895}
   - component: {fileID: 137419894}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: DepthMarker_Near
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -953,7 +953,7 @@ GameObject:
   - component: {fileID: 477126218}
   - component: {fileID: 477126217}
   - component: {fileID: 477126216}
-  m_Layer: 6
+  m_Layer: 7
   m_Name: Wall_DepthRoute
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1065,7 +1065,7 @@ GameObject:
   - component: {fileID: 669903288}
   - component: {fileID: 669903287}
   - component: {fileID: 669903286}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Platform_JumpTest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1345,6 +1345,7 @@ MonoBehaviour:
     m_Bits: 64
   castRadius: 0.2
   triggerInteraction: 1
+  occluderTag: CameraOccluder
   fadedOpacity: 0.3
   fadeInSpeed: 8
   fadeOutSpeed: 6
@@ -1593,7 +1594,7 @@ GameObject:
   - component: {fileID: 1485202357}
   - component: {fileID: 1485202356}
   - component: {fileID: 1485202355}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1846,7 +1847,7 @@ GameObject:
   - component: {fileID: 1861491158}
   - component: {fileID: 1861491157}
   - component: {fileID: 1861491164}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Enemy_BasicMelee
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1903,7 +1904,7 @@ MonoBehaviour:
   twoDPlane: {fileID: 965403684}
   playerLayer:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 3072
 --- !u!114 &1861491160
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2020,6 +2021,7 @@ GameObject:
   - component: {fileID: 1886274214}
   - component: {fileID: 1886274213}
   - component: {fileID: 1886274212}
+  - component: {fileID: 1886274215}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -2102,15 +2104,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PerspectiveManager
   inputReader: {fileID: 1886274207}
   playerMovement: {fileID: 1886274211}
-  cameraOrbitController: {fileID: 842783941}
+  cameraFollow3D: {fileID: 842783942}
   cameraFollow2D: {fileID: 467787150}
   camera3D: {fileID: 842783939}
   camera2D: {fileID: 467787149}
   audioListener3D: {fileID: 161271358}
   audioListener2D: {fileID: 467787151}
+  twoDGeometryRoot: {fileID: 0}
+  threeDGeometryRoot: {fileID: 0}
+  blockedFlashDuration: 0.35
   transitionOverlay: {fileID: 790816166}
   fadeDuration: 0.15
-  startingPerspective: 1
+  startingPerspective: 0
   lockCursorDuringGameplay: 1
 --- !u!114 &1886274211
 MonoBehaviour:
@@ -2131,9 +2136,21 @@ MonoBehaviour:
   gravity: -20
   jumpHeight: 1.25
   turnSpeed: 12
-  perspectiveObstacleMask:
+  sharedGeometryMask:
     serializedVersion: 2
-    m_Bits: 65
+    m_Bits: 128
+  twoDGeometryMask:
+    serializedVersion: 2
+    m_Bits: 256
+  threeDGeometryMask:
+    serializedVersion: 2
+    m_Bits: 512
+  playerTwoDLayer:
+    serializedVersion: 2
+    m_Bits: 1024
+  playerThreeDLayer:
+    serializedVersion: 2
+    m_Bits: 2048
   switchClearance: 0.01
 --- !u!114 &1886274212
 MonoBehaviour:
@@ -2183,6 +2200,25 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &1886274215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886274206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 000706b21d24632439ad38ec0c68e4af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDeathHandler
+  playerHealth: {fileID: 1886274212}
+  inputReader: {fileID: 1886274207}
+  playerMovement: {fileID: 1886274211}
+  playerCombat: {fileID: 1886274214}
+  perspectiveManager: {fileID: 1886274210}
+  restartSceneAfterDeath: 1
+  restartDelay: 1.5
 --- !u!1 &1894294441
 GameObject:
   m_ObjectHideFlags: 0
@@ -2195,7 +2231,7 @@ GameObject:
   - component: {fileID: 1894294445}
   - component: {fileID: 1894294444}
   - component: {fileID: 1894294443}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: DepthMarker_Far
   m_TagString: Untagged
   m_Icon: {fileID: 0}

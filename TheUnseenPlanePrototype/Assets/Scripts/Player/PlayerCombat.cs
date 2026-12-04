@@ -253,8 +253,6 @@ public class PlayerCombat : MonoBehaviour
         WeaponData weapon,
         Vector3 facingDirection)
     {
-        Vector3 planeNormal = twoDPlane.forward.normalized;
-
         Quaternion boxRotation = twoDPlane.rotation;
 
         Vector3 attackCenter = transform.position +
