@@ -13,6 +13,8 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private float followSharpness = 10f;
     [SerializeField] private bool lookAtTarget = true;
     [SerializeField] private Vector3 lookAtOffset = new Vector3(0f, 1f, 0f);
+    [SerializeField] private bool lockWorldZ;
+    [SerializeField] private float fixedWorldZ = -10f;
 
     /// <summary>
     /// Gets the transform followed by this camera.
@@ -38,6 +40,11 @@ public class CameraFollow : MonoBehaviour
 
         Vector3 desiredPosition = target.position + worldOffset;
 
+        if (lockWorldZ)
+        {
+            desiredPosition.z = fixedWorldZ;
+        }
+
         float blend = 1f - Mathf.Exp(-followSharpness * Time.deltaTime);
 
         transform.position = Vector3.Lerp(
@@ -58,7 +65,14 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        transform.position = target.position + worldOffset;
+        Vector3 desiredPosition = target.position + worldOffset;
+
+        if (lockWorldZ)
+        {
+            desiredPosition.z = fixedWorldZ;
+        }
+
+        transform.position = desiredPosition;
 
         UpdateLookRotation();
     }
