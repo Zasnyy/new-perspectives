@@ -17,6 +17,7 @@ public class CameraOcclusionFader : MonoBehaviour
     [SerializeField]
     private QueryTriggerInteraction triggerInteraction =
         QueryTriggerInteraction.Ignore;
+    [SerializeField] private string occluderTag = "CameraOccluder";
 
     [Header("Fade Settings")]
     [Range(0.05f, 0.9f)]
@@ -26,8 +27,9 @@ public class CameraOcclusionFader : MonoBehaviour
 
     private const int MaxHitCount = 32;
 
-    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int BaseColorId = Shader.PropertyToID("_Base_Color");
     private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static readonly int CameraFadeId = Shader.PropertyToID("_Camera_Fade");
 
     private readonly RaycastHit[] hitBuffer = new RaycastHit[MaxHitCount];
     private readonly Dictionary<Renderer, RendererFadeState> fadeStates =
@@ -44,7 +46,7 @@ public class CameraOcclusionFader : MonoBehaviour
     private sealed class RendererFadeState
     {
         public Renderer Renderer;
-        public int[] ColorPropertyIds;
+        public int[] FadePropertyIds;
         public Color[] OriginalColors;
         public float FadeAmount;
         public bool IsObstructing;
@@ -115,7 +117,9 @@ public class CameraOcclusionFader : MonoBehaviour
             {
                 Collider hitCollider = hitBuffer[i].collider;
 
-                if (hitCollider == null || IsPlayerCollider(hitCollider))
+                if (hitCollider == null || 
+                    IsPlayerCollider(hitCollider) || 
+                    !IsCameraOccluder(hitCollider))
                 {
                     continue;
                 }
@@ -143,6 +147,28 @@ public class CameraOcclusionFader : MonoBehaviour
 
         Transform hitTransform = hitCollider.transform;
         return hitTransform == player || hitTransform.IsChildOf(player);
+    }
+
+    /// <summary>
+    /// Checks whether a collider belongs to an eligible camera occluder.
+    /// </summary>
+    /// <param name="hitCollider">The collider being checked.</param>
+    /// <returns>True if the collider or one of its parents has the tag.</returns>
+    private bool IsCameraOccluder(Collider hitCollider)
+    {
+        Transform current = hitCollider.transform;
+
+        while (current != null)
+        {
+            if (current.CompareTag(occluderTag))
+            {
+                return true;
+            }
+
+            current = current.parent;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -198,16 +224,20 @@ public class CameraOcclusionFader : MonoBehaviour
         state.IsObstructing = true;
     }
 
+
     /// <summary>
-    /// Stores the original material colors before fading a renderer.
+    /// Stores the properties needed to fade a renderer.
+    /// Prefers dithered fading when the shader supports _CameraFade.
     /// </summary>
     /// <param name="targetRenderer">The renderer that may be faded.</param>
-    /// <returns>A new fade state, or null if no compatible color exists.</returns>
+    /// <returns>A new fade state, or null if no compatible property exists.</returns>
     private RendererFadeState CreateFadeState(Renderer targetRenderer)
     {
         Material[] materials = targetRenderer.sharedMaterials;
-        int[] colorPropertyIds = new int[materials.Length];
+
+        int[] fadePropertyIds = new int[materials.Length];
         Color[] originalColors = new Color[materials.Length];
+
         bool foundFadeableMaterial = false;
 
         for (int i = 0; i < materials.Length; i++)
@@ -219,15 +249,20 @@ public class CameraOcclusionFader : MonoBehaviour
                 continue;
             }
 
-            if (material.HasProperty(BaseColorId))
+            if (material.HasProperty(CameraFadeId))
             {
-                colorPropertyIds[i] = BaseColorId;
+                fadePropertyIds[i] = CameraFadeId;
+                foundFadeableMaterial = true;
+            }
+            else if (material.HasProperty(BaseColorId))
+            {
+                fadePropertyIds[i] = BaseColorId;
                 originalColors[i] = material.GetColor(BaseColorId);
                 foundFadeableMaterial = true;
             }
             else if (material.HasProperty(ColorId))
             {
-                colorPropertyIds[i] = ColorId;
+                fadePropertyIds[i] = ColorId;
                 originalColors[i] = material.GetColor(ColorId);
                 foundFadeableMaterial = true;
             }
@@ -238,8 +273,9 @@ public class CameraOcclusionFader : MonoBehaviour
             if (warnedRenderers.Add(targetRenderer))
             {
                 Debug.LogWarning(
-                    $"'{targetRenderer.name}' has no _BaseColor or _Color property. " +
-                    "Use a fade-compatible material for camera occlusion fading.",
+                    $"'{targetRenderer.name}' has no compatible camera "
+                    + "fade property. Use a material exposing _CameraFade, "
+                    + "_BaseColor, or _Color.",
                     targetRenderer);
             }
 
@@ -249,7 +285,7 @@ public class CameraOcclusionFader : MonoBehaviour
         return new RendererFadeState
         {
             Renderer = targetRenderer,
-            ColorPropertyIds = colorPropertyIds,
+            FadePropertyIds = fadePropertyIds,
             OriginalColors = originalColors,
             FadeAmount = 0f,
             IsObstructing = false
@@ -304,30 +340,53 @@ public class CameraOcclusionFader : MonoBehaviour
         }
     }
 
+
     /// <summary>
-    /// Applies the current opacity through per-renderer material properties.
+    /// Applies the current opacity through per-material property blocks.
+    /// Uses dithered fading when supported by the shader.
     /// </summary>
     /// <param name="state">The saved renderer fade state.</param>
     private void ApplyFade(RendererFadeState state)
     {
-        for (int i = 0; i < state.ColorPropertyIds.Length; i++)
+        for (int i = 0; i < state.FadePropertyIds.Length; i++)
         {
-            int propertyId = state.ColorPropertyIds[i];
+            int propertyId = state.FadePropertyIds[i];
 
             if (propertyId == 0)
             {
                 continue;
             }
 
-            Color color = state.OriginalColors[i];
-            color.a *= Mathf.Lerp(1f, fadedOpacity, state.FadeAmount);
-
-            propertyBlock.Clear();
+            // Retrieve existing per-material overrides
             state.Renderer.GetPropertyBlock(propertyBlock, i);
-            propertyBlock.SetColor(propertyId, color);
+
+            if (propertyId == CameraFadeId)
+            {
+                // fadedOpacity represents the percentage that remains visible.
+                // Convert it to the amount of pixels that should be clipped
+                float targetFade = 1f - fadedOpacity;
+
+                float cameraFade = state.FadeAmount * targetFade;
+
+                propertyBlock.SetFloat(propertyId, cameraFade);
+            }
+            else
+            {
+                Color color = state.OriginalColors[i];
+
+                color.a *= Mathf.Lerp(
+                    1f,
+                    fadedOpacity,
+                    state.FadeAmount);
+
+                propertyBlock.SetColor(propertyId, color);
+            }
+
+            // Preserve perspective and other material property overrides
             state.Renderer.SetPropertyBlock(propertyBlock, i);
         }
     }
+
 
     /// <summary>
     /// Restores all tracked renderers when this component is disabled.
