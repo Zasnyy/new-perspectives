@@ -44,6 +44,11 @@ public class PerspectiveManager : MonoBehaviour
     private static readonly int BlockedPropertyId =
         Shader.PropertyToID("_Blocked");
 
+    private static readonly int CameraCutawayPropertyId = 
+        Shader.PropertyToID("_Camera_Cutaway");
+
+    private const string CameraOccluderTag = "CameraOccluder";
+
     // Stores each renderer's original shadow casting configuration.
     private readonly Dictionary<Renderer, ShadowCastingMode> originalShadowModes = 
         new Dictionary<Renderer, ShadowCastingMode>();
@@ -216,6 +221,66 @@ public class PerspectiveManager : MonoBehaviour
         // Inactive geometry receives the spectral shader appearance
         SetGeometryInactive(twoDGeometryRenderers, mode != PerspectiveMode.TwoD);
         SetGeometryInactive(threeDGeometryRenderers, mode != PerspectiveMode.ThreeD);
+
+        // Permanently hide tagged 2D camera occluders in 2D
+        ApplyTwoDForegroundCutaway(mode);
+    }
+
+    /// <summary>
+    /// Hides tagged camera occluders while the 2D perspective is active.
+    /// </summary>
+    /// <param name="mode">The currently active perspective.</param>
+    private void ApplyTwoDForegroundCutaway(PerspectiveMode mode)
+    {
+        float cutawayAmount = mode == PerspectiveMode.TwoD ? 1f : 0f;
+
+        // Check both geometry categories for tagged camera occluders.
+        ApplyCutawayToTaggedRenderers(twoDGeometryRenderers, cutawayAmount);
+        ApplyCutawayToTaggedRenderers(threeDGeometryRenderers, cutawayAmount);
+    }
+
+    /// <summary>
+    /// Applies the cutaway effect to renderers belonging to tagged occluders.
+    /// </summary>
+    /// <param name="renderers">The renderers to inspect.</param>
+    /// <param name="cutawayAmount">The desired cutaway amount.</param>
+    private void ApplyCutawayToTaggedRenderers(
+        Renderer[] renderers,
+        float cutawayAmount)
+    {
+        foreach (Renderer targetRenderer in renderers)
+        {
+            if (targetRenderer == null ||
+                !HasCameraOccluderTag(targetRenderer.transform))
+            {
+                continue;
+            }
+
+            SetRendererFloat(
+                targetRenderer,
+                CameraCutawayPropertyId,
+                cutawayAmount);
+        }
+    }
+
+    /// <summary>
+    /// Checks whether a renderer or one of its parents has the camera occluder tag.
+    /// </summary>
+    /// <param name="target">The renderer's transform.</param>
+    /// <returns>True if the renderer belongs to a tagged camera occluder.</returns>
+    private bool HasCameraOccluderTag(Transform target)
+    {
+        while (target != null)
+        {
+            if (target.CompareTag(CameraOccluderTag))
+            {
+                return true;
+            }
+
+            target = target.parent;
+        }
+
+        return false;
     }
 
     /// <summary>
