@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class EnemyCombat : MonoBehaviour
 {
-    [Header("Attack Settings")]
+    [Header("Basic Attack Settings")]
     [SerializeField] private float attackDamage = 20f;
     [SerializeField] private float attackRange = 1.8f;
 
@@ -17,6 +17,12 @@ public class EnemyCombat : MonoBehaviour
     [SerializeField, Range(0f, 180f)]
     private float attackAngle3D = 100f;
 
+    [Header("Ground Slam Settings")]
+    [SerializeField] private float slamDamage = 30f;
+    [SerializeField] private float slamWidth = 5f;
+    [SerializeField] private float slamHeight = 4.5f;
+    [SerializeField] private float slamDepth = 1.2f;
+
     [Header("References")]
     [SerializeField] private Transform twoDPlane;
 
@@ -27,11 +33,16 @@ public class EnemyCombat : MonoBehaviour
         PerspectiveMode.ThreeD;
 
     private bool hasAttackedThisSwing;
+    private bool hasSlammedThisAttack;
 
     public void SetPerspective(PerspectiveMode mode)
     {
         currentPerspective = mode;
     }
+
+    // ==========================================
+    // BASIC ATTACK
+    // ==========================================
 
     public void ExecuteAttack(Transform target)
     {
@@ -60,7 +71,6 @@ public class EnemyCombat : MonoBehaviour
 
         Vector3 planeNormal = twoDPlane.forward.normalized;
 
-        // Orient the box to the 2D plane.
         Quaternion boxRotation = Quaternion.LookRotation(
             planeNormal,
             Vector3.up);
@@ -86,7 +96,7 @@ public class EnemyCombat : MonoBehaviour
             playerLayer,
             QueryTriggerInteraction.Ignore);
 
-        CheckForPlayerHit(hits, target);
+        CheckForPlayerHit(hits, target, attackDamage);
     }
 
     private void Perform3DAttack(Transform target)
@@ -108,7 +118,6 @@ public class EnemyCombat : MonoBehaviour
                 continue;
 
             Vector3 direction = target.position - transform.position;
-
             direction.y = 0f;
 
             float angle = Vector3.Angle(
@@ -117,47 +126,151 @@ public class EnemyCombat : MonoBehaviour
 
             if (angle <= attackAngle3D * 0.5f)
             {
-                ApplyPlayerDamage(target);
+                ApplyPlayerDamage(target, attackDamage);
                 return;
             }
         }
     }
 
+    // ==========================================
+    // GROUND SLAM ATTACK
+    // ==========================================
+
+    public void ExecuteSlamAttack(Transform target)
+    {
+        if (target == null || hasSlammedThisAttack)
+            return;
+
+        if (twoDPlane == null)
+        {
+            Debug.LogError(
+                "EnemyCombat: 2D Plane not assigned for slam.",
+                this);
+            return;
+        }
+
+        hasSlammedThisAttack = true;
+
+        PerformSlamAttack(target);
+    }
+
+    private void PerformSlamAttack(Transform target)
+    {
+        Vector3 planeNormal = twoDPlane.forward.normalized;
+
+        Vector3 planeRight = Vector3.ProjectOnPlane(
+            twoDPlane.right,
+            Vector3.up).normalized;
+
+        // Determine which direction the enemy is facing
+        float facingDirection = Vector3.Dot(
+            transform.forward,
+            planeRight);
+
+        if (Mathf.Abs(facingDirection) < 0.01f)
+        {
+            facingDirection = Vector3.Dot(
+                target.position - transform.position,
+                planeRight);
+        }
+
+        float directionSign = Mathf.Sign(facingDirection);
+
+        // Calculate the attack center on the original 2D plane
+        Vector3 attackCenter = transform.position;
+
+        float currentDepth = Vector3.Dot(
+            attackCenter - twoDPlane.position,
+            planeNormal);
+
+        attackCenter -= planeNormal * currentDepth;
+
+        // Extend the attack forward
+        attackCenter += planeRight *
+                        directionSign *
+                        (slamWidth * 0.5f);
+
+        // Give the attack sufficient vertical coverage
+        attackCenter += Vector3.up * (slamHeight * 0.5f);
+
+        Quaternion attackRotation = Quaternion.LookRotation(
+            planeNormal,
+            Vector3.up);
+
+        Vector3 halfExtents = new Vector3(
+            slamWidth * 0.5f,
+            slamHeight * 0.5f,
+            slamDepth * 0.5f);
+
+        // Detect players inside the slam volume
+        Collider[] hits = Physics.OverlapBox(
+            attackCenter,
+            halfExtents,
+            attackRotation,
+            playerLayer,
+            QueryTriggerInteraction.Ignore);
+
+        CheckForPlayerHit(hits, target, slamDamage);
+
+        Debug.Log("Enemy performed Ground Slam!");
+    }
+
+    // ==========================================
+    // DAMAGE DETECTION
+    // ==========================================
+
     private void CheckForPlayerHit(
         Collider[] hits,
-        Transform target)
+        Transform target,
+        float damage)
     {
         foreach (Collider hit in hits)
         {
             if (IsTargetCollider(hit, target))
             {
-                ApplyPlayerDamage(target);
+                ApplyPlayerDamage(target, damage);
                 return;
             }
         }
     }
 
-    private bool IsTargetCollider(Collider hit, Transform target)
+    private bool IsTargetCollider(
+        Collider hit,
+        Transform target)
     {
         return hit.transform == target ||
                hit.transform.IsChildOf(target);
     }
 
-    private void ApplyPlayerDamage(Transform target)
+    private void ApplyPlayerDamage(
+        Transform target,
+        float damage)
     {
-        // The player's health component can receive this message.
         target.gameObject.SendMessage(
             "TakeDamage",
-            attackDamage,
+            damage,
             SendMessageOptions.DontRequireReceiver);
 
-        Debug.Log("Enemy hit player for " + attackDamage + " damage.");
+        Debug.Log("Enemy hit player for " + damage + " damage.");
     }
+
+    // ==========================================
+    // ATTACK RESET
+    // ==========================================
 
     public void ResetAttack()
     {
         hasAttackedThisSwing = false;
     }
+
+    public void ResetSlamAttack()
+    {
+        hasSlammedThisAttack = false;
+    }
+
+    // ==========================================
+    // GIZMOS
+    // ==========================================
 
     private void OnDrawGizmosSelected()
     {
@@ -186,6 +299,52 @@ public class EnemyCombat : MonoBehaviour
 
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(center, attackRadius3D);
+        }
+
+        // Slam hitbox visualization
+        if (twoDPlane != null)
+        {
+            Vector3 normal = twoDPlane.forward.normalized;
+
+            Vector3 right = Vector3.ProjectOnPlane(
+                twoDPlane.right,
+                Vector3.up).normalized;
+
+            float direction = Mathf.Sign(
+                Vector3.Dot(transform.forward, right));
+
+            Vector3 center = transform.position;
+
+            float depth = Vector3.Dot(
+                center - twoDPlane.position,
+                normal);
+
+            center -= normal * depth;
+
+            center += right * direction * (slamWidth * 0.5f);
+            center += Vector3.up * (slamHeight * 0.5f);
+
+            Quaternion rotation = Quaternion.LookRotation(
+                normal,
+                Vector3.up);
+
+            Gizmos.color = Color.magenta;
+
+            Matrix4x4 previousMatrix = Gizmos.matrix;
+
+            Gizmos.matrix = Matrix4x4.TRS(
+                center,
+                rotation,
+                Vector3.one);
+
+            Gizmos.DrawWireCube(
+                Vector3.zero,
+                new Vector3(
+                    slamWidth,
+                    slamHeight,
+                    slamDepth));
+
+            Gizmos.matrix = previousMatrix;
         }
     }
 }

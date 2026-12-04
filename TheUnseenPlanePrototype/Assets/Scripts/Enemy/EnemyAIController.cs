@@ -7,6 +7,8 @@ public enum EnemyAIState
     Chase,
     Telegraph,
     Attack,
+    SlamTelegraph,
+    SlamAttack,
     Recovery,
     Dead
 }
@@ -19,22 +21,31 @@ public class EnemyAIController : MonoBehaviour
     [SerializeField] private EnemyCombat combat;
     [SerializeField] private EnemyHealth health;
 
-    [Header("Combat Timing")]
+    [Header("Basic Attack Timing")]
     [SerializeField] private float telegraphDuration = 0.7f;
     [SerializeField] private float attackDuration = 0.2f;
     [SerializeField] private float recoveryDuration = 1.3f;
 
-    [Header("Attack Range")]
+    [Header("Basic Attack Range")]
     [SerializeField] private float attackRange = 1.8f;
 
     [Header("2D Alignment")]
     [SerializeField] private float maximumAttackDepthDifference = 0.3f;
 
+    [Header("Ground Slam Settings")]
+    [SerializeField] private float slamTriggerRange = 5f;
+    [SerializeField] private float slamTelegraphDuration = 1.2f;
+    [SerializeField] private float slamAttackDuration = 0.3f;
+    [SerializeField] private float slamCooldown = 6f;
+
     private EnemyAIState currentState = EnemyAIState.Idle;
 
     private float stateTimer;
+    private float nextSlamTime;
 
     private Transform target;
+
+    private bool slamExecuted;
 
     public EnemyAIState CurrentState => currentState;
 
@@ -81,11 +92,23 @@ public class EnemyAIController : MonoBehaviour
                 UpdateAttack();
                 break;
 
+            case EnemyAIState.SlamTelegraph:
+                UpdateSlamTelegraph();
+                break;
+
+            case EnemyAIState.SlamAttack:
+                UpdateSlamAttack();
+                break;
+
             case EnemyAIState.Recovery:
                 UpdateRecovery();
                 break;
         }
     }
+
+    // ==========================================
+    // IDLE
+    // ==========================================
 
     private void UpdateIdle()
     {
@@ -98,6 +121,10 @@ public class EnemyAIController : MonoBehaviour
             ChangeState(EnemyAIState.Chase);
         }
     }
+
+    // ==========================================
+    // CHASE
+    // ==========================================
 
     private void UpdateChase()
     {
@@ -121,9 +148,22 @@ public class EnemyAIController : MonoBehaviour
 
         float distance = GetAttackDistance();
 
+        // Prioritize the slam when it is available
+        // and the player is within its trigger range.
+
+        if (distance <= slamTriggerRange &&
+            Time.time >= nextSlamTime)
+        {
+            movement.FaceTarget(target);
+
+            ChangeState(EnemyAIState.SlamTelegraph);
+            return;
+        }
+
+        // Existing basic attack logic
+
         bool canAttack = distance <= attackRange;
 
-        // In 2D, the enemy must also be close enough to the plane.
         if (movement.CurrentPerspective == PerspectiveMode.TwoD)
         {
             canAttack &= movement.GetDepthDifference(target)
@@ -136,6 +176,10 @@ public class EnemyAIController : MonoBehaviour
             ChangeState(EnemyAIState.Telegraph);
         }
     }
+
+    // ==========================================
+    // BASIC ATTACK
+    // ==========================================
 
     private void UpdateTelegraph()
     {
@@ -165,6 +209,54 @@ public class EnemyAIController : MonoBehaviour
         }
     }
 
+    // ==========================================
+    // GROUND SLAM TELEGRAPH
+    // ==========================================
+
+    private void UpdateSlamTelegraph()
+    {
+        stateTimer += Time.deltaTime;
+
+        // Keep the enemy facing the player during preparation
+        if (target != null && movement != null)
+        {
+            movement.FaceTarget(target);
+        }
+
+        if (stateTimer >= slamTelegraphDuration)
+        {
+            ChangeState(EnemyAIState.SlamAttack);
+        }
+    }
+
+    // ==========================================
+    // GROUND SLAM ATTACK
+    // ==========================================
+
+    private void UpdateSlamAttack()
+    {
+        if (!slamExecuted)
+        {
+            if (combat != null && target != null)
+            {
+                combat.ExecuteSlamAttack(target);
+            }
+
+            slamExecuted = true;
+        }
+
+        stateTimer += Time.deltaTime;
+
+        if (stateTimer >= slamAttackDuration)
+        {
+            ChangeState(EnemyAIState.Recovery);
+        }
+    }
+
+    // ==========================================
+    // RECOVERY
+    // ==========================================
+
     private void UpdateRecovery()
     {
         stateTimer += Time.deltaTime;
@@ -172,7 +264,10 @@ public class EnemyAIController : MonoBehaviour
         if (stateTimer >= recoveryDuration)
         {
             if (combat != null)
+            {
                 combat.ResetAttack();
+                combat.ResetSlamAttack();
+            }
 
             if (target == null || detection.ShouldLoseTarget())
             {
@@ -186,23 +281,29 @@ public class EnemyAIController : MonoBehaviour
         }
     }
 
-    private float GetAttackDistance()
-{
-    if (target == null || movement == null)
-        return Mathf.Infinity;
+    // ==========================================
+    // ATTACK DISTANCE
+    // ==========================================
 
-    if (movement.CurrentPerspective == PerspectiveMode.TwoD)
+    private float GetAttackDistance()
     {
-        return movement.Get2DPlanarDistance(target);
+        if (target == null || movement == null)
+            return Mathf.Infinity;
+
+        if (movement.CurrentPerspective == PerspectiveMode.TwoD)
+        {
+            return movement.Get2DPlanarDistance(target);
+        }
+
+        Vector3 difference = target.position - transform.position;
+        difference.y = 0f;
+
+        return difference.magnitude;
     }
 
-    Vector3 difference = target.position - transform.position;
-    difference.y = 0f;
-
-    return difference.magnitude;
-}
-
-    
+    // ==========================================
+    // STATE MANAGEMENT
+    // ==========================================
 
     private void ChangeState(EnemyAIState newState)
     {
@@ -217,19 +318,44 @@ public class EnemyAIController : MonoBehaviour
             case EnemyAIState.Idle:
             case EnemyAIState.Chase:
             case EnemyAIState.Recovery:
+
                 if (movement != null)
                     movement.SetMovementEnabled(true);
+
                 break;
 
             case EnemyAIState.Telegraph:
             case EnemyAIState.Attack:
+
                 if (movement != null)
                     movement.SetMovementEnabled(false);
+
+                break;
+
+            case EnemyAIState.SlamTelegraph:
+
+                if (movement != null)
+                    movement.SetMovementEnabled(false);
+
+                // Start the cooldown when the slam begins preparing
+                nextSlamTime = Time.time + slamCooldown;
+
+                slamExecuted = false;
+
+                break;
+
+            case EnemyAIState.SlamAttack:
+
+                if (movement != null)
+                    movement.SetMovementEnabled(false);
+
                 break;
 
             case EnemyAIState.Dead:
+
                 if (movement != null)
                     movement.SetMovementEnabled(false);
+
                 break;
         }
 
