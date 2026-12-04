@@ -510,13 +510,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 136402530}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -25.10438, y: 32.48458, z: 18.79382}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1784222801}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1795513248}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &137419892
 GameObject:
@@ -10095,6 +10095,7 @@ Transform:
   - {fileID: 833067793}
   - {fileID: 678606848}
   - {fileID: 991768824}
+  - {fileID: 136402531}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1871991997
@@ -10336,7 +10337,7 @@ GameObject:
   - component: {fileID: 1886274210}
   m_Layer: 3
   m_Name: Player
-  m_TagString: Player
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -12042,4 +12043,3 @@ SceneRoots:
   - {fileID: 1886274209}
   - {fileID: 1725625551}
   - {fileID: 1313663653}
-  - {fileID: 136402531}
