@@ -1445,8 +1445,6 @@ Transform:
   - {fileID: 1654695539}
   - {fileID: 656202282}
   - {fileID: 859942979}
-  - {fileID: 488947511}
-  - {fileID: 1174614054}
   - {fileID: 243302525}
   - {fileID: 1995549931}
   - {fileID: 1421678513}
@@ -2990,7 +2988,7 @@ GameObject:
   - component: {fileID: 488947514}
   - component: {fileID: 488947513}
   - component: {fileID: 488947512}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (5)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -3007,10 +3005,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.0010589501, z: -0, w: 0.9999995}
   m_LocalPosition: {x: 27.044, y: 7.155, z: -3.854}
-  m_LocalScale: {x: 1, y: 3, z: 3.5577157}
+  m_LocalScale: {x: 1, y: 3, z: 3.557716}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 284072018}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 0.121, z: 0}
 --- !u!65 &488947512
 BoxCollider:
@@ -4824,7 +4822,7 @@ GameObject:
   - component: {fileID: 777639983}
   - component: {fileID: 777639982}
   - component: {fileID: 777639981}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (9)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -4844,7 +4842,7 @@ Transform:
   m_LocalScale: {x: 1, y: 4.7926636, z: 137.79759}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 833067793}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 90.052, z: 0}
 --- !u!65 &777639981
 BoxCollider:
@@ -5381,15 +5379,7 @@ Transform:
   - {fileID: 269897491}
   - {fileID: 1146449758}
   - {fileID: 1955360684}
-  - {fileID: 1045267611}
   - {fileID: 752028329}
-  - {fileID: 1440069623}
-  - {fileID: 1238112554}
-  - {fileID: 1069925993}
-  - {fileID: 1129554715}
-  - {fileID: 1125810274}
-  - {fileID: 1513514391}
-  - {fileID: 777639980}
   - {fileID: 2108864228}
   - {fileID: 335539175}
   - {fileID: 786575473}
@@ -5869,6 +5859,16 @@ Transform:
   - {fileID: 762932649}
   - {fileID: 716370944}
   - {fileID: 1033747250}
+  - {fileID: 777639980}
+  - {fileID: 1238112554}
+  - {fileID: 1069925993}
+  - {fileID: 1440069623}
+  - {fileID: 1513514391}
+  - {fileID: 488947511}
+  - {fileID: 1125810274}
+  - {fileID: 1129554715}
+  - {fileID: 1174614054}
+  - {fileID: 1045267611}
   m_Father: {fileID: 1795513248}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &999537126
@@ -6107,7 +6107,7 @@ GameObject:
   - component: {fileID: 1045267614}
   - component: {fileID: 1045267613}
   - component: {fileID: 1045267612}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (9)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -6124,10 +6124,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.0010589501, z: -0, w: 0.9999995}
   m_LocalPosition: {x: 70.57, y: 7.182, z: -5.22}
-  m_LocalScale: {x: 1, y: 3, z: 7.675752}
+  m_LocalScale: {x: 1, y: 3, z: 7.675753}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 833067793}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 0.121, z: 0}
 --- !u!65 &1045267612
 BoxCollider:
@@ -6219,7 +6219,7 @@ GameObject:
   - component: {fileID: 1069925996}
   - component: {fileID: 1069925995}
   - component: {fileID: 1069925994}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (11)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -6239,7 +6239,7 @@ Transform:
   m_LocalScale: {x: 1, y: 3, z: 15.810542}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 833067793}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 90.052, z: 0}
 --- !u!65 &1069925994
 BoxCollider:
@@ -6667,7 +6667,7 @@ GameObject:
   - component: {fileID: 1125810277}
   - component: {fileID: 1125810276}
   - component: {fileID: 1125810275}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (10)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -6687,7 +6687,7 @@ Transform:
   m_LocalScale: {x: 1, y: 3, z: 6.2845254}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 833067793}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 90.052, z: 0}
 --- !u!65 &1125810275
 BoxCollider:
@@ -6779,7 +6779,7 @@ GameObject:
   - component: {fileID: 1129554718}
   - component: {fileID: 1129554717}
   - component: {fileID: 1129554716}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (8)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -6796,10 +6796,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.70743, z: -0, w: 0.7067835}
   m_LocalPosition: {x: 38.97, y: 7.198, z: -3.565}
-  m_LocalScale: {x: 1, y: 3, z: 6.733444}
+  m_LocalScale: {x: 1, y: 3, z: 6.7334447}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 833067793}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 90.052, z: 0}
 --- !u!65 &1129554716
 BoxCollider:
@@ -7003,7 +7003,7 @@ GameObject:
   - component: {fileID: 1174614057}
   - component: {fileID: 1174614056}
   - component: {fileID: 1174614055}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (7)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -7020,10 +7020,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.0010589501, z: -0, w: 0.9999995}
   m_LocalPosition: {x: 42.841, y: 7.182, z: -4.58}
-  m_LocalScale: {x: 1, y: 3, z: 3.008339}
+  m_LocalScale: {x: 1, y: 3, z: 3.0083392}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 284072018}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 0.121, z: 0}
 --- !u!65 &1174614055
 BoxCollider:
@@ -7470,7 +7470,7 @@ GameObject:
   - component: {fileID: 1238112557}
   - component: {fileID: 1238112556}
   - component: {fileID: 1238112555}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (13)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -7490,7 +7490,7 @@ Transform:
   m_LocalScale: {x: 1, y: 3, z: 24.126596}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 833067793}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 90.052, z: 0}
 --- !u!65 &1238112555
 BoxCollider:
@@ -8445,7 +8445,7 @@ GameObject:
   - component: {fileID: 1440069626}
   - component: {fileID: 1440069625}
   - component: {fileID: 1440069624}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (6)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -8462,10 +8462,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.70743, z: -0, w: 0.7067835}
   m_LocalPosition: {x: 34.96, y: 7.198, z: -6.13}
-  m_LocalScale: {x: 1, y: 3, z: 16.77975}
+  m_LocalScale: {x: 1, y: 3, z: 16.779749}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 833067793}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 90.052, z: 0}
 --- !u!65 &1440069624
 BoxCollider:
@@ -8893,7 +8893,7 @@ GameObject:
   - component: {fileID: 1513514394}
   - component: {fileID: 1513514393}
   - component: {fileID: 1513514392}
-  m_Layer: 7
+  m_Layer: 9
   m_Name: Wall_DepthRoute (7)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
@@ -8910,10 +8910,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.70743, z: -0, w: 0.7067835}
   m_LocalPosition: {x: 22.844, y: 7.171, z: -2.569}
-  m_LocalScale: {x: 1, y: 3, z: 7.4905586}
+  m_LocalScale: {x: 1, y: 3, z: 7.490558}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 833067793}
+  m_Father: {fileID: 991768824}
   m_LocalEulerAnglesHint: {x: 0, y: 90.052, z: 0}
 --- !u!65 &1513514392
 BoxCollider:
@@ -9808,7 +9808,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1755150679}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 923a773fccca07a4ab6b2330db4bfaba, type: 3}
   m_Name: 
