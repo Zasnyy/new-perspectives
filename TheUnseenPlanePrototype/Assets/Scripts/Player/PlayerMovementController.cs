@@ -33,7 +33,6 @@ public class PlayerMovementController : MonoBehaviour
     private PerspectiveMode currentPerspective = PerspectiveMode.ThreeD;
 
     private float verticalVelocity;
-    private float saved3DDepth;
     private bool movementLocked;
 
     public bool IsMovementLocked => movementLocked;
@@ -80,12 +79,6 @@ public class PlayerMovementController : MonoBehaviour
                 "Player2D and Player3D must be assigned as two "
                 + "different, single Unity layers.",
                 this);
-        }
-
-        // Preserve the initial depth in case the game starts in 2D
-        if (twoDPlane != null)
-        {
-            saved3DDepth = GetDepth(transform.position);
         }
     }
 
@@ -188,9 +181,7 @@ public class PlayerMovementController : MonoBehaviour
             return false;
         }
 
-        Vector3 targetPosition = GetPerspectivePosition(mode);
-
-        return IsCapsuleClearAt(targetPosition, mode, out blockingCollider);
+        return IsCapsuleClearAt(transform.position, mode, out blockingCollider);
     }
 
     /// <summary>
@@ -230,16 +221,6 @@ public class PlayerMovementController : MonoBehaviour
         {
             return false;
         }
-
-        Vector3 targetPosition = GetPerspectivePosition(mode);
-
-        // Save the current depth before projecting onto the 2D plane
-        if (mode == PerspectiveMode.TwoD)
-        {
-            saved3DDepth = GetDepth(transform.position);
-        }
-
-        SetPlayerPosition(targetPosition);
 
         currentPerspective = mode;
 
@@ -295,45 +276,6 @@ public class PlayerMovementController : MonoBehaviour
         obstacleMask = sharedGeometryMask | perspectiveMask;
 
         return true;
-    }
-
-    /// <summary>
-    /// Calculates the player's destination for a perspective.
-    /// </summary>
-    /// <param name="mode">The perspective being entered.</param>
-    /// <returns>The destination position in world space.</returns>
-    private Vector3 GetPerspectivePosition(PerspectiveMode mode)
-    {
-        Vector3 planeNormal = twoDPlane.forward.normalized;
-
-        Vector3 offset = transform.position - twoDPlane.position;
-
-        Vector3 positionOnPlane = Vector3.ProjectOnPlane(
-            offset,
-            planeNormal);
-
-        if (mode == PerspectiveMode.TwoD)
-        {
-            return twoDPlane.position + positionOnPlane;
-        }
-
-        // Restore the saved depth while keeping the current X and Y
-        return twoDPlane.position + positionOnPlane
-            + planeNormal * saved3DDepth;
-    }
-
-    /// <summary>
-    /// Gets the player's signed distance from the 2D plane.
-    /// </summary>
-    /// <param name="position">The world position to measure.</param>
-    /// <returns>The signed depth relative to the 2D plane.</returns>
-    private float GetDepth(Vector3 position)
-    {
-        Vector3 planeNormal = twoDPlane.forward.normalized;
-
-        return Vector3.Dot(
-            position - twoDPlane.position,
-            planeNormal);
     }
 
     /// <summary>
@@ -399,32 +341,31 @@ public class PlayerMovementController : MonoBehaviour
     }
 
     /// <summary>
-    /// Moves the player to a validated destination position.
-    /// </summary>
-    /// <param name="position">The destination world position.</param>
-    private void SetPlayerPosition(Vector3 position)
-    {
-        bool wasEnabled = characterController.enabled;
-
-        characterController.enabled = false;
-        transform.position = position;
-        characterController.enabled = wasEnabled;
-
-        Physics.SyncTransforms();
-    }
-
-    /// <summary>
     /// Calculates movement along the horizontal axis of the 2D plane.
     /// </summary>
     /// <param name="input">The player's movement input.</param>
     /// <returns>A world-space movement vector constrained to the 2D plane.</returns>
     private Vector3 GetTwoDMovement(Vector2 input)
     {
+        if (twoDPlane == null)
+        {
+            return Vector3.zero;
+        }
+
         Vector3 planeRight = Vector3.ProjectOnPlane(
             twoDPlane.right,
-            Vector3.up).normalized;
+            Vector3.up);
 
-        return planeRight * input.x;
+        // 2D movement is restricted to world X. The player's existing Z
+        // position is retained instead of being reset to the 2D plane
+        planeRight.z = 0f;
+
+        if (planeRight.sqrMagnitude < 0.001f)
+        {
+            return Vector3.zero;
+        }
+
+        return planeRight.normalized * input.x;
     }
 
     /// <summary>
