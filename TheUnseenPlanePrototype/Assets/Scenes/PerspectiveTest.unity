@@ -1345,6 +1345,7 @@ MonoBehaviour:
     m_Bits: 64
   castRadius: 0.2
   triggerInteraction: 1
+  occluderTag: CameraOccluder
   fadedOpacity: 0.3
   fadeInSpeed: 8
   fadeOutSpeed: 6
@@ -1900,6 +1901,11 @@ MonoBehaviour:
   attackDepth2D: 0.8
   attackRadius3D: 1.8
   attackAngle3D: 100
+  slamDamage: 30
+  slamWidth: 5
+  slamHeight: 4.5
+  slamDepth: 1.2
+  slamTelegraphVisual: {fileID: 0}
   twoDPlane: {fileID: 965403684}
   playerLayer:
     serializedVersion: 2
@@ -2004,6 +2010,10 @@ MonoBehaviour:
   recoveryDuration: 1.3
   attackRange: 1.8
   maximumAttackDepthDifference: 0.3
+  slamTriggerRange: 5
+  slamTelegraphDuration: 1.2
+  slamAttackDuration: 0.3
+  slamCooldown: 6
 --- !u!1 &1886274206
 GameObject:
   m_ObjectHideFlags: 0
@@ -2098,12 +2108,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PerspectiveManager
   inputReader: {fileID: 1886274207}
   playerMovement: {fileID: 1886274211}
-  cameraOrbitController: {fileID: 842783941}
+  cameraFollow3D: {fileID: 0}
   cameraFollow2D: {fileID: 467787150}
   camera3D: {fileID: 842783939}
   camera2D: {fileID: 467787149}
   audioListener3D: {fileID: 161271358}
   audioListener2D: {fileID: 467787151}
+  twoDGeometryRoot: {fileID: 0}
+  threeDGeometryRoot: {fileID: 0}
+  blockedFlashDuration: 0.35
   transitionOverlay: {fileID: 790816166}
   fadeDuration: 0.15
   startingPerspective: 1
@@ -2127,9 +2140,21 @@ MonoBehaviour:
   gravity: -20
   jumpHeight: 1.25
   turnSpeed: 12
-  perspectiveObstacleMask:
+  sharedGeometryMask:
     serializedVersion: 2
-    m_Bits: 65
+    m_Bits: 128
+  twoDGeometryMask:
+    serializedVersion: 2
+    m_Bits: 256
+  threeDGeometryMask:
+    serializedVersion: 2
+    m_Bits: 512
+  playerTwoDLayer:
+    serializedVersion: 2
+    m_Bits: 1024
+  playerThreeDLayer:
+    serializedVersion: 2
+    m_Bits: 2048
   switchClearance: 0.01
 --- !u!1 &1894294441
 GameObject:
