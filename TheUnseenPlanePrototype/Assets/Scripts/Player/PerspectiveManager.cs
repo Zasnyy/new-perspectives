@@ -66,6 +66,7 @@ public class PerspectiveManager : MonoBehaviour
     public PerspectiveMode CurrentPerspective { get; private set; }
 
     private bool isTransitioning;
+    private bool perspectiveSwitchingLocked;
 
     private void Awake()
     {
@@ -135,7 +136,9 @@ public class PerspectiveManager : MonoBehaviour
     // Update is called once per frame
     private void Update()
     {
-        if (isTransitioning || inputReader == null)
+        if (isTransitioning ||
+            perspectiveSwitchingLocked ||
+            inputReader == null)
         {
             return;
         }
@@ -151,7 +154,9 @@ public class PerspectiveManager : MonoBehaviour
     /// </summary>
     public void SwitchPerspective()
     {
-        if (isTransitioning || playerMovement == null)
+        if (isTransitioning || 
+            perspectiveSwitchingLocked || 
+            playerMovement == null)
         {
             return;
         }
@@ -207,9 +212,23 @@ public class PerspectiveManager : MonoBehaviour
         // Fade the screen back in
         yield return FadeTo(0f);
 
-        playerMovement.SetMovementLocked(false);
+        playerMovement.SetMovementLocked(perspectiveSwitchingLocked);
 
         isTransitioning = false;
+    }
+
+    /// <summary>
+    /// Enables or disables perspective switching.
+    /// </summary>
+    /// <param name="locked">Whether perspective switching is locked.</param>
+    public void SetPerspectiveSwitchingLocked(bool locked)
+    {
+        perspectiveSwitchingLocked = locked;
+
+        if (locked && playerMovement != null)
+        {
+            playerMovement.SetMovementLocked(true);
+        }
     }
 
     /// <summary>
