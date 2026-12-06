@@ -5416,17 +5416,17 @@ MonoBehaviour:
   inputReader: {fileID: 1886274207}
   playerMovement: {fileID: 1886274211}
   cameraFollow3D: {fileID: 842783942}
-  cameraFollow2D: {fileID: 0}
+  cameraFollow2D: {fileID: 1755150682}
   camera3D: {fileID: 842783939}
-  camera2D: {fileID: 0}
+  camera2D: {fileID: 1755150679}
   audioListener3D: {fileID: 161271358}
-  audioListener2D: {fileID: 0}
+  audioListener2D: {fileID: 467787151}
   twoDGeometryRoot: {fileID: 678606848}
   threeDGeometryRoot: {fileID: 991768824}
   blockedFlashDuration: 0.35
   transitionOverlay: {fileID: 790816166}
   fadeDuration: 0.15
-  startingPerspective: 0
+  startingPerspective: 1
   lockCursorDuringGameplay: 1
 --- !u!114 &1886274211
 MonoBehaviour:
