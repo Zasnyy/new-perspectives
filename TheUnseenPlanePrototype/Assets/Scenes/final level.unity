@@ -2804,7 +2804,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 40.73, y: -0.08, z: -28.56}
-  m_LocalScale: {x: -19.01037, y: 0.5235263, z: 9.387857}
+  m_LocalScale: {x: 19.01037, y: 0.5235263, z: 9.387857}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -4460,7 +4460,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.29, y: -0.08, z: -0.02}
-  m_LocalScale: {x: -24.559002, y: 0.5235263, z: 10.518372}
+  m_LocalScale: {x: 24.559, y: 0.5235263, z: 10.518372}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -4589,7 +4589,7 @@ GameObject:
   - component: {fileID: 1643470997}
   - component: {fileID: 1643470996}
   - component: {fileID: 1643470995}
-  m_Layer: 9
+  m_Layer: 7
   m_Name: Cube (4)
   m_TagString: CameraOccluder
   m_Icon: {fileID: 0}
