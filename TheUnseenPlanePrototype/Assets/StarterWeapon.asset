@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StarterWeapon
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponName: Starter Weapon
-  weaponPrefab: {fileID: 0}
+  weaponPrefab: {fileID: 5295286936615822809, guid: 6dd5e327ad6cf51478f7d2d78f9e0b92, type: 3}
   attackDamage: 25
   attackCooldown: 0.8
   attackStartupDuration: 0.15

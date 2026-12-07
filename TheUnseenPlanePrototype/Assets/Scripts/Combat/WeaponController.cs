@@ -21,6 +21,11 @@ public class WeaponController : MonoBehaviour
     public WeaponData CurrentWeapon { get; private set; }
 
     /// <summary>
+    /// Gets the currently instantiated weapon visual.
+    /// </summary>
+    public GameObject EquippedWeaponVisual => equippedWeaponVisual;
+
+    /// <summary>
     /// Raised whenever the equipped weapon changes.
     /// </summary>
     public event Action<WeaponData> WeaponChanged;

@@ -26,6 +26,48 @@ public class EnemyCombat : MonoBehaviour
     private PerspectiveMode currentPerspective =
         PerspectiveMode.ThreeD;
 
+
+    public PerspectiveMode CurrentPerspective => currentPerspective;
+
+    public Transform TwoDPlane => twoDPlane;
+
+    public float AttackRange => attackRange;
+
+    public float AttackWidth2D => attackWidth2D;
+
+    public float AttackHeight2D => attackHeight2D;
+
+    public float AttackDepth2D => attackDepth2D;
+
+    public float AttackRadius3D => attackRadius3D;
+
+    public float AttackAngle3D => attackAngle3D;
+
+    public Vector3 CurrentFacingDirection
+    {
+        get
+        {
+            if (currentPerspective == PerspectiveMode.TwoD)
+            {
+                if (twoDPlane == null)
+                {
+                    return Vector3.zero;
+                }
+
+                return Get2DFacingDirection(twoDPlane.forward.normalized);
+            }
+
+            Vector3 direction = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+
+            if (direction.sqrMagnitude < 0.001f)
+            {
+                return Vector3.forward;
+            }
+
+            return direction.normalized;
+        }
+    }
+
     private bool hasAttackedThisSwing;
 
     public void SetPerspective(PerspectiveMode mode)
