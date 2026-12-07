@@ -1,4 +1,4 @@
-
+using System;
 using UnityEngine;
 
 public enum EnemyAIState
@@ -37,6 +37,8 @@ public class EnemyAIController : MonoBehaviour
     private Transform target;
 
     public EnemyAIState CurrentState => currentState;
+
+    public event Action<EnemyAIState> StateChanged;
 
     private void Awake()
     {
@@ -234,5 +236,7 @@ public class EnemyAIController : MonoBehaviour
         }
 
         Debug.Log("Enemy state changed to: " + newState);
+
+        StateChanged?.Invoke(newState);
     }
 }

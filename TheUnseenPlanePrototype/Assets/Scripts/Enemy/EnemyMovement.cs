@@ -211,7 +211,13 @@ public class EnemyMovement : MonoBehaviour
             return;
 
         Quaternion targetRotation =
-            Quaternion.LookRotation(direction);
+            Quaternion.LookRotation(direction, Vector3.up);
+
+        if (currentPerspective == PerspectiveMode.TwoD)
+        {
+            transform.rotation = targetRotation;
+            return;
+        }
 
         transform.rotation = Quaternion.Slerp(
             transform.rotation,
