@@ -410,6 +410,12 @@ public class PlayerMovementController : MonoBehaviour
             movement,
             Vector3.up);
 
+        if (currentPerspective == PerspectiveMode.TwoD)
+        {
+            transform.rotation = targetRotation;
+            return;
+        }
+
         transform.rotation = Quaternion.Slerp(
             transform.rotation,
             targetRotation,

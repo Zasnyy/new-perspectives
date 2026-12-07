@@ -42,6 +42,11 @@ public class PlayerCombat : MonoBehaviour
             : null;
 
     /// <summary>
+    /// Gets the transform defining the 2D gameplay plane.
+    /// </summary>
+    public Transform TwoDPlane => twoDPlane;
+
+    /// <summary>
     /// Gets whether the player can currently attack.
     /// </summary>
     public bool CanAttack =>
@@ -442,7 +447,7 @@ public class PlayerCombat : MonoBehaviour
     /// </summary>
     /// <param name="perspective">The active gameplay perspective.</param>
     /// <returns>A normalized world-space facing direction.</returns>
-    private Vector3 GetFacingDirection(PerspectiveMode perspective)
+    public Vector3 GetFacingDirection(PerspectiveMode perspective)
     {
         Vector3 direction;
 
