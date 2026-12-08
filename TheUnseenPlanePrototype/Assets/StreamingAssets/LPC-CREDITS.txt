@@ -1,0 +1,245 @@
+LPC fighter artwork
+Universal LPC Spritesheet Character Generator
+https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator
+Adaptations: layers composited; orc body recolored; hit flash and Unity atlases added.
+License references: https://static.opengameart.org/OGA-BY-3.0.txt | https://creativecommons.org/licenses/by-sa/3.0/
+
+body/bodies/male/hurt.png
+bluecarrot16,JaidynReiman,Benjamin K. Smith (BenCreating),Evert,Eliza Wyatt (ElizaWy),TheraHedwig,MuffinElZangano,Durrani,Johannes Sjölund (wulax),Stephen Challener (Redshrike) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+see details at https://opengameart.org/content/lpc-character-bases; 'Thick' Male Revised Run/Climb by JaidynReiman (based on ElizaWy's LPC Revised) 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-male-jumping-animation-by-durrani,https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle,https://opengameart.org/content/lpc-revised-character-basics,https://opengameart.org/content/lpc-be-seated,https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads,https://opengameart.org/content/lpc-jump-expanded,https://opengameart.org/content/lpc-character-bases 
+
+body/bodies/male/idle.png
+bluecarrot16,JaidynReiman,Benjamin K. Smith (BenCreating),Evert,Eliza Wyatt (ElizaWy),TheraHedwig,MuffinElZangano,Durrani,Johannes Sjölund (wulax),Stephen Challener (Redshrike) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+see details at https://opengameart.org/content/lpc-character-bases; 'Thick' Male Revised Run/Climb by JaidynReiman (based on ElizaWy's LPC Revised) 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-male-jumping-animation-by-durrani,https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle,https://opengameart.org/content/lpc-revised-character-basics,https://opengameart.org/content/lpc-be-seated,https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads,https://opengameart.org/content/lpc-jump-expanded,https://opengameart.org/content/lpc-character-bases 
+
+body/bodies/male/slash.png
+bluecarrot16,JaidynReiman,Benjamin K. Smith (BenCreating),Evert,Eliza Wyatt (ElizaWy),TheraHedwig,MuffinElZangano,Durrani,Johannes Sjölund (wulax),Stephen Challener (Redshrike) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+see details at https://opengameart.org/content/lpc-character-bases; 'Thick' Male Revised Run/Climb by JaidynReiman (based on ElizaWy's LPC Revised) 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-male-jumping-animation-by-durrani,https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle,https://opengameart.org/content/lpc-revised-character-basics,https://opengameart.org/content/lpc-be-seated,https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads,https://opengameart.org/content/lpc-jump-expanded,https://opengameart.org/content/lpc-character-bases 
+
+body/bodies/male/walk.png
+bluecarrot16,JaidynReiman,Benjamin K. Smith (BenCreating),Evert,Eliza Wyatt (ElizaWy),TheraHedwig,MuffinElZangano,Durrani,Johannes Sjölund (wulax),Stephen Challener (Redshrike) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+see details at https://opengameart.org/content/lpc-character-bases; 'Thick' Male Revised Run/Climb by JaidynReiman (based on ElizaWy's LPC Revised) 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-male-jumping-animation-by-durrani,https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle,https://opengameart.org/content/lpc-revised-character-basics,https://opengameart.org/content/lpc-be-seated,https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads,https://opengameart.org/content/lpc-jump-expanded,https://opengameart.org/content/lpc-character-bases 
+
+feet/shoes/basic/male/hurt.png
+JaidynReiman,bluecarrot16,Johannes Sjölund (wulax) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original by wulax, edited for v3 base by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes 
+
+feet/shoes/basic/male/idle.png
+JaidynReiman,bluecarrot16,Johannes Sjölund (wulax) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original by wulax, edited for v3 base by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes 
+
+feet/shoes/basic/male/slash.png
+JaidynReiman,bluecarrot16,Johannes Sjölund (wulax) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original by wulax, edited for v3 base by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes 
+
+feet/shoes/basic/male/walk.png
+JaidynReiman,bluecarrot16,Johannes Sjölund (wulax) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original by wulax, edited for v3 base by bluecarrot16, Jump/Sit/Emote/Run/Revised Combat by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes 
+
+hat/helmet/armet_simple/adult/hurt.png
+bluecarrot16,Johannes Sjölund (wulax),JaidynReiman 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original version by Johannes Sjölund (wulax), adjustments by bluecarrot16, color reduction by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-hats-facial-helmets 
+
+hat/helmet/armet_simple/adult/idle.png
+bluecarrot16,Johannes Sjölund (wulax),JaidynReiman 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original version by Johannes Sjölund (wulax), adjustments by bluecarrot16, color reduction by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-hats-facial-helmets 
+
+hat/helmet/armet_simple/adult/slash.png
+bluecarrot16,Johannes Sjölund (wulax),JaidynReiman 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original version by Johannes Sjölund (wulax), adjustments by bluecarrot16, color reduction by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-hats-facial-helmets 
+
+hat/helmet/armet_simple/adult/walk.png
+bluecarrot16,Johannes Sjölund (wulax),JaidynReiman 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original version by Johannes Sjölund (wulax), adjustments by bluecarrot16, color reduction by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-hats-facial-helmets 
+
+head/heads/human/male/hurt.png
+bluecarrot16,Benjamin K. Smith (BenCreating),Stephen Challener (Redshrike) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-character-bases 
+
+head/heads/human/male/idle.png
+bluecarrot16,Benjamin K. Smith (BenCreating),Stephen Challener (Redshrike) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-character-bases 
+
+head/heads/human/male/slash.png
+bluecarrot16,Benjamin K. Smith (BenCreating),Stephen Challener (Redshrike) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-character-bases 
+
+head/heads/human/male/walk.png
+bluecarrot16,Benjamin K. Smith (BenCreating),Stephen Challener (Redshrike) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-character-bases 
+
+head/heads/orc/male/hurt.png
+bluecarrot16,Matthew Krohn (makrohn),Stephen Challener (Redshrike),Zi Ye 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+Sinbad the ogre design by Zi Ye, original 4-direction sprite by Redshrike, additional hurt/cast animations by makrohn, headless version by bluecarrot16 
+https://opengameart.org/content/four-characters-my-lpc-entries,https://opengameart.org/content/sinbad-the-ogre,https://opengameart.org/content/lpc-male-sheets,https://opengameart.org/content/lpc-character-bases 
+
+head/heads/orc/male/idle.png
+bluecarrot16,Matthew Krohn (makrohn),Stephen Challener (Redshrike),Zi Ye 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+Sinbad the ogre design by Zi Ye, original 4-direction sprite by Redshrike, additional hurt/cast animations by makrohn, headless version by bluecarrot16 
+https://opengameart.org/content/four-characters-my-lpc-entries,https://opengameart.org/content/sinbad-the-ogre,https://opengameart.org/content/lpc-male-sheets,https://opengameart.org/content/lpc-character-bases 
+
+head/heads/orc/male/slash.png
+bluecarrot16,Matthew Krohn (makrohn),Stephen Challener (Redshrike),Zi Ye 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+Sinbad the ogre design by Zi Ye, original 4-direction sprite by Redshrike, additional hurt/cast animations by makrohn, headless version by bluecarrot16 
+https://opengameart.org/content/four-characters-my-lpc-entries,https://opengameart.org/content/sinbad-the-ogre,https://opengameart.org/content/lpc-male-sheets,https://opengameart.org/content/lpc-character-bases 
+
+head/heads/orc/male/walk.png
+bluecarrot16,Matthew Krohn (makrohn),Stephen Challener (Redshrike),Zi Ye 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+Sinbad the ogre design by Zi Ye, original 4-direction sprite by Redshrike, additional hurt/cast animations by makrohn, headless version by bluecarrot16 
+https://opengameart.org/content/four-characters-my-lpc-entries,https://opengameart.org/content/sinbad-the-ogre,https://opengameart.org/content/lpc-male-sheets,https://opengameart.org/content/lpc-character-bases 
+
+legs/pants/male/hurt.png
+bluecarrot16,JaidynReiman,ElizaWy,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike) 
+OGA-BY 3.0,GPL 3.0,CC-BY-SA 3.0 
+original male pants by wulax, recolors and edits to v3 base by bluecarrot16, climb/jump/run/sit/emotes/revised combat by JaidynReiman based on ElizaWy's LPC Revised 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-pants 
+
+legs/pants/male/idle.png
+bluecarrot16,JaidynReiman,ElizaWy,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike) 
+OGA-BY 3.0,GPL 3.0,CC-BY-SA 3.0 
+original male pants by wulax, recolors and edits to v3 base by bluecarrot16, climb/jump/run/sit/emotes/revised combat by JaidynReiman based on ElizaWy's LPC Revised 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-pants 
+
+legs/pants/male/slash.png
+bluecarrot16,JaidynReiman,ElizaWy,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike) 
+OGA-BY 3.0,GPL 3.0,CC-BY-SA 3.0 
+original male pants by wulax, recolors and edits to v3 base by bluecarrot16, climb/jump/run/sit/emotes/revised combat by JaidynReiman based on ElizaWy's LPC Revised 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-pants 
+
+legs/pants/male/walk.png
+bluecarrot16,JaidynReiman,ElizaWy,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike) 
+OGA-BY 3.0,GPL 3.0,CC-BY-SA 3.0 
+original male pants by wulax, recolors and edits to v3 base by bluecarrot16, climb/jump/run/sit/emotes/revised combat by JaidynReiman based on ElizaWy's LPC Revised 
+https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-expanded-pants 
+
+torso/armour/leather/male/hurt.png
+Johannes Sjölund (wulax),bluecarrot16,JaidynReiman 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+adapted to v3 bases by bluecarrot16, reduced colors and climb/emote/jump by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-armor 
+
+torso/armour/leather/male/idle.png
+Johannes Sjölund (wulax),bluecarrot16,JaidynReiman 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+adapted to v3 bases by bluecarrot16, reduced colors and climb/emote/jump by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-armor 
+
+torso/armour/leather/male/slash.png
+Johannes Sjölund (wulax),bluecarrot16,JaidynReiman 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+adapted to v3 bases by bluecarrot16, reduced colors and climb/emote/jump by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-armor 
+
+torso/armour/leather/male/walk.png
+Johannes Sjölund (wulax),bluecarrot16,JaidynReiman 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+adapted to v3 bases by bluecarrot16, reduced colors and climb/emote/jump by JaidynReiman 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-armor 
+
+torso/armour/plate/male/hurt.png
+Napsio (Vitruvian Studio),JaidynReiman,bluecarrot16,Michael Whitlock (bigbeargames),Johannes Sjölund (wulax) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original by wulax, recolor by bigbeargames, color reduced to 7 colors and adapted to v3 bases by bluecarrot16, run/jump/sit/climb/revised combat by JaidynReiman, reduced colors to 6 (based on Napsio's Vitruvian) 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-combat-armor-for-women 
+
+torso/armour/plate/male/idle.png
+Napsio (Vitruvian Studio),JaidynReiman,bluecarrot16,Michael Whitlock (bigbeargames),Johannes Sjölund (wulax) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original by wulax, recolor by bigbeargames, color reduced to 7 colors and adapted to v3 bases by bluecarrot16, run/jump/sit/climb/revised combat by JaidynReiman, reduced colors to 6 (based on Napsio's Vitruvian) 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-combat-armor-for-women 
+
+torso/armour/plate/male/slash.png
+Napsio (Vitruvian Studio),JaidynReiman,bluecarrot16,Michael Whitlock (bigbeargames),Johannes Sjölund (wulax) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original by wulax, recolor by bigbeargames, color reduced to 7 colors and adapted to v3 bases by bluecarrot16, run/jump/sit/climb/revised combat by JaidynReiman, reduced colors to 6 (based on Napsio's Vitruvian) 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-combat-armor-for-women 
+
+torso/armour/plate/male/walk.png
+Napsio (Vitruvian Studio),JaidynReiman,bluecarrot16,Michael Whitlock (bigbeargames),Johannes Sjölund (wulax) 
+OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0 
+original by wulax, recolor by bigbeargames, color reduced to 7 colors and adapted to v3 bases by bluecarrot16, run/jump/sit/climb/revised combat by JaidynReiman, reduced colors to 6 (based on Napsio's Vitruvian) 
+https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-combat-armor-for-women 
+
+weapon/sword/arming/attack_slash/bg/steel.png
+ElizaWy; walk and down by JaidynReiman 
+OGA-BY 3.0 
+ 
+https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more 
+
+weapon/sword/arming/attack_slash/fg/steel.png
+ElizaWy; walk and down by JaidynReiman 
+OGA-BY 3.0 
+ 
+https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more 
+
+weapon/sword/arming/universal/bg/hurt.png
+ElizaWy; walk and down by JaidynReiman 
+OGA-BY 3.0 
+ 
+https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more 
+
+weapon/sword/arming/universal/bg/idle.png
+ElizaWy; walk and down by JaidynReiman 
+OGA-BY 3.0 
+ 
+https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more 
+
+weapon/sword/arming/universal/bg/walk.png
+ElizaWy; walk and down by JaidynReiman 
+OGA-BY 3.0 
+ 
+https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more 
+
+weapon/sword/arming/universal/fg/hurt.png
+ElizaWy; walk and down by JaidynReiman 
+OGA-BY 3.0 
+ 
+https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more 
+
+weapon/sword/arming/universal/fg/idle.png
+ElizaWy; walk and down by JaidynReiman 
+OGA-BY 3.0 
+ 
+https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more 
+
+weapon/sword/arming/universal/fg/walk.png
+ElizaWy; walk and down by JaidynReiman 
+OGA-BY 3.0 
+ 
+https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more 
