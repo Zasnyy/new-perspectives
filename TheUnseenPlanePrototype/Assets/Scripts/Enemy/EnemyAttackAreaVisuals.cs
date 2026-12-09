@@ -2,7 +2,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Displays the enemy's attack area during its telegraph state.
+/// Displays the enemy's attack area during basic attack telegraphs.
+/// Ground slam warnings are handled separately by EnemyCombat.
 /// </summary>
 public class EnemyAttackAreaVisuals : MonoBehaviour
 {
@@ -22,67 +23,59 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
     private CombatAreaIndicator attackAreaIndicator;
 
     private bool isShowing;
-    private PerspectiveMode displayedPerspective;
 
     private void Awake()
     {
         if (enemyAI == null)
-        {
             enemyAI = GetComponent<EnemyAIController>();
-        }
 
         if (enemyCombat == null)
-        {
             enemyCombat = GetComponent<EnemyCombat>();
-        }
 
         if (attackAreaIndicatorPrefab != null)
         {
-            attackAreaIndicator = Instantiate(attackAreaIndicatorPrefab);
+            attackAreaIndicator = Instantiate(
+                attackAreaIndicatorPrefab
+            );
 
-            attackAreaIndicator.name = "EnemyAttackAreaIndicator";
+            attackAreaIndicator.name =
+                "EnemyAttackAreaIndicator";
 
             attackAreaIndicator.Hide();
+        }
+        else
+        {
+            Debug.LogError(
+                "EnemyAttackAreaVisuals: Attack Area Indicator Prefab is missing.",
+                this
+            );
         }
     }
 
     private void OnEnable()
     {
         if (enemyAI != null)
-        {
             enemyAI.StateChanged += HandleStateChanged;
-        }
     }
 
     private void Start()
     {
-        if (enemyAI != null && enemyAI.CurrentState == EnemyAIState.Telegraph)
-        {
-            ShowTelegraphArea();
-        }
+        if (enemyAI != null)
+            HandleStateChanged(enemyAI.CurrentState);
     }
 
     private void LateUpdate()
     {
         if (!isShowing || enemyCombat == null)
-        {
             return;
-        }
 
-        // Refresh the indicator if the player changes perspective
-        // while the enemy is preparing an attack
-        if (displayedPerspective != enemyCombat.CurrentPerspective)
-        {
-            ShowTelegraphArea();
-        }
+        UpdateBasicAttackArea();
     }
 
     private void OnDisable()
     {
         if (enemyAI != null)
-        {
             enemyAI.StateChanged -= HandleStateChanged;
-        }
 
         HideTelegraphArea();
     }
@@ -90,40 +83,38 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
     private void OnDestroy()
     {
         if (attackAreaIndicator != null)
-        {
             Destroy(attackAreaIndicator.gameObject);
-        }
     }
 
-    /// <summary>
-    /// Responds to changes in the enemy's AI state.
-    /// </summary>
-    /// <param name="state">The newly assigned enemy AI state.</param>
     private void HandleStateChanged(EnemyAIState state)
     {
-        if (state == EnemyAIState.Telegraph)
+        // Only show the orange indicator for basic attacks.
+        if (state == EnemyAIState.Telegraph || state == EnemyAIState.StaggerTelegraph)
         {
             ShowTelegraphArea();
         }
         else
         {
+            // This also hides the orange indicator during
+            // SlamTelegraph and SlamAttack.
             HideTelegraphArea();
         }
     }
 
-    /// <summary>
-    /// Displays the appropriate attack area for the current perspective.
-    /// </summary>
     private void ShowTelegraphArea()
     {
-        if (enemyCombat == null || attackAreaIndicator == null)
-        {
+        if (enemyCombat == null ||
+            attackAreaIndicator == null)
             return;
-        }
 
-        displayedPerspective = enemyCombat.CurrentPerspective;
+        isShowing = true;
 
-        if (displayedPerspective == PerspectiveMode.TwoD)
+        UpdateBasicAttackArea();
+    }
+
+    private void UpdateBasicAttackArea()
+    {
+        if (enemyCombat.CurrentPerspective == PerspectiveMode.TwoD)
         {
             Show2DAttackArea();
         }
@@ -131,12 +122,10 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
         {
             Show3DAttackArea();
         }
-
-        isShowing = true;
     }
 
     /// <summary>
-    /// Displays the enemy's rectangular 2D attack area.
+    /// Displays the enemy's rectangular 2D basic attack area.
     /// </summary>
     private void Show2DAttackArea()
     {
@@ -144,42 +133,54 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
 
         if (plane == null)
         {
-            Debug.LogWarning("EnemyAttackAreaVisuals requires a 2D Plane.", this);
+            Debug.LogWarning(
+                "EnemyAttackAreaVisuals requires a 2D Plane.",
+                this
+            );
 
             HideTelegraphArea();
             return;
         }
 
-        Vector3 facingDirection = enemyCombat.CurrentFacingDirection;
+        Vector3 facingDirection =
+            enemyCombat.CurrentFacingDirection;
 
-        // Match the attack center used by EnemyCombat
         Vector3 center = transform.position +
             facingDirection * (enemyCombat.AttackRange * 0.5f) +
             plane.up * 0.5f;
 
-        // Match the dimensions used by the 2D overlap box
         Vector3 size = new Vector3(
             enemyCombat.AttackWidth2D,
             enemyCombat.AttackHeight2D,
-            enemyCombat.AttackDepth2D);
+            enemyCombat.AttackDepth2D
+        );
 
-        Quaternion rotation = Quaternion.LookRotation(plane.forward.normalized, Vector3.up);
+        Quaternion rotation = Quaternion.LookRotation(
+            plane.forward.normalized,
+            Vector3.up
+        );
 
-        attackAreaIndicator.ShowBox(center, rotation, size);
+        attackAreaIndicator.ShowBox(
+            center,
+            rotation,
+            size
+        );
     }
 
     /// <summary>
-    /// Displays the enemy's approximate 3D attack danger zone.
+    /// Displays the enemy's approximate 3D basic attack danger zone.
     /// </summary>
     private void Show3DAttackArea()
     {
-        Vector3 facingDirection = enemyCombat.CurrentFacingDirection;
+        Vector3 facingDirection =
+            enemyCombat.CurrentFacingDirection;
 
-        // Project the attack onto the ground plane
-        Vector3 center = transform.position + Vector3.up * groundOffset;
+        Vector3 center = transform.position +
+            Vector3.up * groundOffset;
 
-        // Account for the forward offset of the enemy's overlap sphere
-        float radius = enemyCombat.AttackRange * 0.5f + enemyCombat.AttackRadius3D;
+        float radius =
+            enemyCombat.AttackRange * 0.5f +
+            enemyCombat.AttackRadius3D;
 
         attackAreaIndicator.ShowSector(
             center,
@@ -187,19 +188,18 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
             Vector3.up,
             radius,
             enemyCombat.AttackAngle3D,
-            sectorSegments);
+            sectorSegments
+        );
     }
 
     /// <summary>
-    /// Hides the enemy's attack-area indicator.
+    /// Hides the basic attack indicator.
     /// </summary>
     private void HideTelegraphArea()
     {
         isShowing = false;
 
         if (attackAreaIndicator != null)
-        {
             attackAreaIndicator.Hide();
-        }
     }
 }

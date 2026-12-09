@@ -207,7 +207,7 @@ public class CombatAreaIndicator : MonoBehaviour
 
         if (sectorMesh != null)
         {
-            Destroy(boxMesh);
+            Destroy(sectorMesh);
         }
     }
 }
