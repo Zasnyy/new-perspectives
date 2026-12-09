@@ -1,11 +1,11 @@
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Handles weapon-based player combat in both gameplay perspectives.
-/// Targets must implement IDamageable to receive damage.
+/// Handles weapon-based player combat and parrying in both perspectives.
 /// </summary>
 [RequireComponent(typeof(WeaponController))]
 public class PlayerCombat : MonoBehaviour
@@ -28,27 +28,15 @@ public class PlayerCombat : MonoBehaviour
 
     private Coroutine attackRoutine;
 
-    /// <summary>
-    /// Gets whether the player is currently performing an attack.
-    /// </summary>
     public bool IsAttacking => isAttacking;
 
-    /// <summary>
-    /// Gets the currently equipped weapon.
-    /// </summary>
     public WeaponData CurrentWeapon =>
         weaponController != null
             ? weaponController.CurrentWeapon
             : null;
 
-    /// <summary>
-    /// Gets the transform defining the 2D gameplay plane.
-    /// </summary>
     public Transform TwoDPlane => twoDPlane;
 
-    /// <summary>
-    /// Gets whether the player can currently attack.
-    /// </summary>
     public bool CanAttack =>
         !combatLocked &&
         !isAttacking &&
@@ -59,52 +47,25 @@ public class PlayerCombat : MonoBehaviour
          !playerHealth.IsDead) &&
         Time.time >= nextAttackTime;
 
-    /// <summary>
-    /// Raised when the player begins an attack.
-    /// </summary>
     public event Action AttackPerformed;
-
-    /// <summary>
-    /// Raised with the weapon and perspective used for an attack.
-    /// </summary>
     public event Action<WeaponData, PerspectiveMode> AttackStarted;
-
-    /// <summary>
-    /// Raised when an attack finishes its recovery stage.
-    /// </summary>
     public event Action<WeaponData> AttackFinished;
-
-    /// <summary>
-    /// Raised if an attack is interrupted.
-    /// </summary>
     public event Action AttackCancelled;
-
-    /// <summary>
-    /// Raised when an attack damages a target.
-    /// </summary>
     public event Action<MonoBehaviour> TargetHit;
 
     private void Awake()
     {
         if (inputReader == null)
-        {
             inputReader = GetComponent<PlayerInputReader>();
-        }
 
         if (playerMovement == null)
-        {
             playerMovement = GetComponent<PlayerMovementController>();
-        }
 
         if (playerHealth == null)
-        {
             playerHealth = GetComponent<PlayerHealth>();
-        }
 
         if (weaponController == null)
-        {
             weaponController = GetComponent<WeaponController>();
-        }
     }
 
     private void Start()
@@ -136,16 +97,10 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Attempts to begin an attack using the currently equipped weapon.
-    /// </summary>
-    /// <returns>True if an attack was successfully started.</returns>
     public bool TryAttack()
     {
         if (!CanAttack)
-        {
             return false;
-        }
 
         WeaponData weapon = CurrentWeapon;
 
@@ -168,11 +123,17 @@ public class PlayerCombat : MonoBehaviour
             attackPerspective);
 
         if (attackDirection.sqrMagnitude < 0.001f)
-        {
             return false;
-        }
 
         hitTargets.Clear();
+
+        // Check for a parry immediately when J is pressed.
+        // A successful parry adds the enemy to hitTargets so
+        // this same swing cannot also damage that enemy.
+        TryParryInAttackArea(
+            weapon,
+            attackPerspective,
+            attackDirection);
 
         isAttacking = true;
 
@@ -186,7 +147,6 @@ public class PlayerCombat : MonoBehaviour
             attackDuration);
 
         AttackPerformed?.Invoke();
-
         AttackStarted?.Invoke(weapon, attackPerspective);
 
         attackRoutine = StartCoroutine(
@@ -198,45 +158,147 @@ public class PlayerCombat : MonoBehaviour
         return true;
     }
 
-    /// <summary>
-    /// Executes the startup, active, and recovery stages of an attack.
-    /// </summary>
-    /// <param name="weapon">The weapon used for this attack.</param>
-    /// <param name="perspective">The perspective at attack initiation.</param>
-    /// <param name="attackDirection">The direction the attack faces.</param>
-    /// <returns>The attack coroutine.</returns>
+    private void TryParryInAttackArea(
+        WeaponData weapon,
+        PerspectiveMode perspective,
+        Vector3 facingDirection)
+    {
+        Collider[] hits;
+
+        if (perspective == PerspectiveMode.TwoD)
+        {
+            Vector3 attackCenter = transform.position +
+                facingDirection * (weapon.AttackRange2D * 0.5f) +
+                twoDPlane.up * weapon.AttackHeightOffset2D;
+
+            Vector3 halfExtents = new Vector3(
+                weapon.AttackRange2D * 0.5f,
+                weapon.AttackHeight2D * 0.5f,
+                weapon.AttackDepth2D * 0.5f);
+
+            hits = Physics.OverlapBox(
+                attackCenter,
+                halfExtents,
+                twoDPlane.rotation,
+                targetLayers,
+                QueryTriggerInteraction.Ignore);
+        }
+        else
+        {
+            Vector3 boxSize = weapon.AttackBoxSize3D;
+
+            Quaternion boxRotation = Quaternion.LookRotation(
+                facingDirection,
+                Vector3.up);
+
+            Vector3 attackCenter = transform.position +
+                facingDirection * (boxSize.z * 0.5f) +
+                Vector3.up * weapon.AttackHeightOffset3D;
+
+            hits = Physics.OverlapBox(
+                attackCenter,
+                boxSize * 0.5f,
+                boxRotation,
+                targetLayers,
+                QueryTriggerInteraction.Ignore);
+        }
+
+        foreach (Collider hit in hits)
+        {
+            if (!TryGetDamageable(
+                hit,
+                out MonoBehaviour targetComponent,
+                out IDamageable damageable))
+            {
+                continue;
+            }
+
+            if (damageable.IsDead)
+                continue;
+
+            Vector3 directionToTarget =
+                targetComponent.transform.position - transform.position;
+
+            float maximumAngle;
+
+            if (perspective == PerspectiveMode.TwoD)
+            {
+                Vector3 planeNormal = twoDPlane.forward.normalized;
+
+                float depthDifference = Mathf.Abs(Vector3.Dot(
+                    directionToTarget,
+                    planeNormal));
+
+                if (depthDifference > weapon.AttackDepth2D * 0.5f)
+                    continue;
+
+                directionToTarget = Vector3.ProjectOnPlane(
+                    directionToTarget,
+                    planeNormal);
+
+                maximumAngle = weapon.AttackAngle2D;
+            }
+            else
+            {
+                directionToTarget = Vector3.ProjectOnPlane(
+                    directionToTarget,
+                    Vector3.up);
+
+                maximumAngle = weapon.AttackAngle3D;
+            }
+
+            if (directionToTarget.sqrMagnitude < 0.001f)
+                continue;
+
+            float angle = Vector3.Angle(
+                facingDirection,
+                directionToTarget.normalized);
+
+            if (angle > maximumAngle * 0.5f)
+                continue;
+
+            EnemyAIController enemyAI =
+                targetComponent.GetComponentInParent<EnemyAIController>();
+
+            if (enemyAI == null)
+                continue;
+
+            if (enemyAI.TryParry())
+            {
+                hitTargets.Add(targetComponent.GetInstanceID());
+
+                Debug.Log(
+                    "Successful parry! Enemy stunned.",
+                    this);
+            }
+        }
+    }
+
     private IEnumerator ExecuteAttack(
         WeaponData weapon,
         PerspectiveMode perspective,
         Vector3 attackDirection)
     {
-        // Startup: delay the hit detection until the weapon is ready.
         if (weapon.AttackStartupDuration > 0f)
         {
             yield return new WaitForSeconds(
                 weapon.AttackStartupDuration);
         }
 
-        // Active: continuously check for targets during the hit window.
         float activeEndTime = Time.time +
             Mathf.Max(0.01f, weapon.AttackActiveDuration);
 
         do
         {
             if (perspective == PerspectiveMode.TwoD)
-            {
                 Perform2DAttack(weapon, attackDirection);
-            }
             else
-            {
                 Perform3DAttack(weapon, attackDirection);
-            }
 
             yield return null;
         }
         while (Time.time < activeEndTime && !combatLocked);
 
-        // Recovery: prevent another attack until recovery is complete.
         if (weapon.AttackRecoveryDuration > 0f)
         {
             yield return new WaitForSeconds(
@@ -249,17 +311,10 @@ public class PlayerCombat : MonoBehaviour
         AttackFinished?.Invoke(weapon);
     }
 
-    /// <summary>
-    /// Performs an attack using the weapon's 2D attack properties.
-    /// </summary>
-    /// <param name="weapon">The weapon performing the attack.</param>
-    /// <param name="facingDirection">The direction the attack faces.</param>
     private void Perform2DAttack(
         WeaponData weapon,
         Vector3 facingDirection)
     {
-        Quaternion boxRotation = twoDPlane.rotation;
-
         Vector3 attackCenter = transform.position +
             facingDirection * (weapon.AttackRange2D * 0.5f) +
             twoDPlane.up * weapon.AttackHeightOffset2D;
@@ -272,7 +327,7 @@ public class PlayerCombat : MonoBehaviour
         Collider[] hits = Physics.OverlapBox(
             attackCenter,
             halfExtents,
-            boxRotation,
+            twoDPlane.rotation,
             targetLayers,
             QueryTriggerInteraction.Ignore);
 
@@ -283,11 +338,6 @@ public class PlayerCombat : MonoBehaviour
             true);
     }
 
-    /// <summary>
-    /// Performs an attack using the weapon's 3D attack properties.
-    /// </summary>
-    /// <param name="weapon">The weapon performing the attack.</param>
-    /// <param name="facingDirection">The direction the attack faces.</param>
     private void Perform3DAttack(
         WeaponData weapon,
         Vector3 facingDirection)
@@ -316,13 +366,6 @@ public class PlayerCombat : MonoBehaviour
             false);
     }
 
-    /// <summary>
-    /// Applies weapon damage to each valid target only once per attack.
-    /// </summary>
-    /// <param name="hits">The colliders found by the attack.</param>
-    /// <param name="weapon">The weapon used to determine damage.</param>
-    /// <param name="facingDirection">The attack's facing direction.</param>
-    /// <param name="isTwoD">Whether this is a 2D attack.</param>
     private void ApplyDamageToHits(
         Collider[] hits,
         WeaponData weapon,
@@ -361,9 +404,7 @@ public class PlayerCombat : MonoBehaviour
                     planeNormal));
 
                 if (depthDifference > weapon.AttackDepth2D * 0.5f)
-                {
                     continue;
-                }
 
                 directionToTarget = Vector3.ProjectOnPlane(
                     directionToTarget,
@@ -381,18 +422,14 @@ public class PlayerCombat : MonoBehaviour
             }
 
             if (directionToTarget.sqrMagnitude < 0.001f)
-            {
                 continue;
-            }
 
             float angle = Vector3.Angle(
                 facingDirection,
                 directionToTarget.normalized);
 
             if (angle > maximumAngle * 0.5f)
-            {
                 continue;
-            }
 
             hitTargets.Add(targetId);
 
@@ -402,13 +439,6 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Finds a damage receiver on the hit collider or one of its parents.
-    /// </summary>
-    /// <param name="hit">The collider hit by the attack.</param>
-    /// <param name="targetComponent">The component implementing IDamageable.</param>
-    /// <param name="damageable">The damage receiver interface.</param>
-    /// <returns>True if a valid target was found.</returns>
     private bool TryGetDamageable(
         Collider hit,
         out MonoBehaviour targetComponent,
@@ -434,7 +464,6 @@ public class PlayerCombat : MonoBehaviour
             {
                 targetComponent = component;
                 damageable = receiver;
-
                 return true;
             }
         }
@@ -442,11 +471,6 @@ public class PlayerCombat : MonoBehaviour
         return false;
     }
 
-    /// <summary>
-    /// Calculates the player's facing direction for the selected perspective.
-    /// </summary>
-    /// <param name="perspective">The active gameplay perspective.</param>
-    /// <returns>A normalized world-space facing direction.</returns>
     public Vector3 GetFacingDirection(PerspectiveMode perspective)
     {
         Vector3 direction;
@@ -460,9 +484,7 @@ public class PlayerCombat : MonoBehaviour
                 planeNormal);
 
             if (direction.sqrMagnitude < 0.001f)
-            {
                 direction = twoDPlane.right;
-            }
         }
         else
         {
@@ -471,27 +493,18 @@ public class PlayerCombat : MonoBehaviour
                 Vector3.up);
 
             if (direction.sqrMagnitude < 0.001f)
-            {
                 direction = Vector3.forward;
-            }
         }
 
         return direction.normalized;
     }
 
-    /// <summary>
-    /// Enables or disables player combat.
-    /// Interrupts an active attack when combat is locked.
-    /// </summary>
-    /// <param name="locked">Whether combat should be locked.</param>
     public void SetCombatLocked(bool locked)
     {
         combatLocked = locked;
 
         if (!locked || attackRoutine == null)
-        {
             return;
-        }
 
         StopCoroutine(attackRoutine);
 
@@ -514,22 +527,15 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Draws the currently equipped weapon's attack area in the editor.
-    /// </summary>
     private void OnDrawGizmosSelected()
     {
         WeaponController controller = weaponController;
 
         if (controller == null)
-        {
             controller = GetComponent<WeaponController>();
-        }
 
         if (controller == null || controller.CurrentWeapon == null)
-        {
             return;
-        }
 
         WeaponData weapon = controller.CurrentWeapon;
 
@@ -540,9 +546,7 @@ public class PlayerCombat : MonoBehaviour
         if (perspective == PerspectiveMode.TwoD)
         {
             if (twoDPlane == null)
-            {
                 return;
-            }
 
             Vector3 facing = GetFacingDirection(perspective);
 

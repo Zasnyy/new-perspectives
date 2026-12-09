@@ -99,8 +99,11 @@ public sealed class LpcFighterVisual : MonoBehaviour
 
     void EnemyState(EnemyAIState state)
     {
-        if (state == EnemyAIState.Telegraph) strikeStart = Time.time;
-        if (state == EnemyAIState.Attack)
+        if (state == EnemyAIState.Telegraph || state == EnemyAIState.SlamTelegraph 
+            || state == EnemyAIState.StaggerTelegraph) strikeStart = Time.time;
+        if (state == EnemyAIState.Attack || 
+            state == EnemyAIState.SlamAttack || 
+            state == EnemyAIState.StaggerAttack)
         {
             strikeAt = Time.time;
             strikeEnd = strikeAt + 0.32f;
@@ -168,7 +171,7 @@ public sealed class LpcFighterVisual : MonoBehaviour
         string action;
         float progress;
         if (dead) { action = "Dying"; progress = (Time.unscaledTime - deathAt) / 0.85f; }
-        else if (ai && ai.CurrentState == EnemyAIState.Telegraph)
+        else if (ai && (ai.CurrentState == EnemyAIState.Telegraph || ai.CurrentState == EnemyAIState.SlamTelegraph))
         {
             action = "Attacking";
             progress = Mathf.Min(0.42f, (now - strikeStart) * 1.4f);
