@@ -31,6 +31,9 @@ public class PerspectiveManager : MonoBehaviour
     [SerializeField] private CanvasGroup transitionOverlay;
     [SerializeField] private float fadeDuration = 0.15f;
 
+    [Header("Switch Cooldown")]
+    [SerializeField, Min(0f)] private float switchCooldown = 0.6f;
+
     [Header("Settings")]
     [SerializeField]
     private PerspectiveMode startingPerspective = PerspectiveMode.TwoD;
@@ -67,6 +70,8 @@ public class PerspectiveManager : MonoBehaviour
 
     private bool isTransitioning;
     private bool perspectiveSwitchingLocked;
+
+    private float nextSwitchAllowedTime;
 
     private void Awake()
     {
@@ -138,7 +143,8 @@ public class PerspectiveManager : MonoBehaviour
     {
         if (isTransitioning ||
             perspectiveSwitchingLocked ||
-            inputReader == null)
+            inputReader == null || 
+            Time.unscaledTime < nextSwitchAllowedTime)
         {
             return;
         }
@@ -156,7 +162,8 @@ public class PerspectiveManager : MonoBehaviour
     {
         if (isTransitioning || 
             perspectiveSwitchingLocked || 
-            playerMovement == null)
+            playerMovement == null ||
+            Time.unscaledTime < nextSwitchAllowedTime)
         {
             return;
         }
@@ -185,6 +192,8 @@ public class PerspectiveManager : MonoBehaviour
 
         isTransitioning = true;
 
+        bool switchedPerspective = false;
+
         playerMovement.SetMovementLocked(true);
 
         // Fade the screen out
@@ -193,6 +202,8 @@ public class PerspectiveManager : MonoBehaviour
         // Revalidate the destination and change perspective
         if (playerMovement.TrySetPerspective(mode))
         {
+            switchedPerspective = true;
+
             CurrentPerspective = mode;
 
             ApplyCameraState(mode);
@@ -213,6 +224,12 @@ public class PerspectiveManager : MonoBehaviour
         yield return FadeTo(0f);
 
         playerMovement.SetMovementLocked(perspectiveSwitchingLocked);
+
+        // Start the cooldown after the transition has fully completed
+        if (switchedPerspective)
+        {
+            nextSwitchAllowedTime = Time.unscaledTime + switchCooldown;
+        }
 
         isTransitioning = false;
     }
