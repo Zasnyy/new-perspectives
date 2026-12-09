@@ -35,6 +35,48 @@ public class EnemyCombat : MonoBehaviour
     private PerspectiveMode currentPerspective =
         PerspectiveMode.ThreeD;
 
+
+    public PerspectiveMode CurrentPerspective => currentPerspective;
+
+    public Transform TwoDPlane => twoDPlane;
+
+    public float AttackRange => attackRange;
+
+    public float AttackWidth2D => attackWidth2D;
+
+    public float AttackHeight2D => attackHeight2D;
+
+    public float AttackDepth2D => attackDepth2D;
+
+    public float AttackRadius3D => attackRadius3D;
+
+    public float AttackAngle3D => attackAngle3D;
+
+    public Vector3 CurrentFacingDirection
+    {
+        get
+        {
+            if (currentPerspective == PerspectiveMode.TwoD)
+            {
+                if (twoDPlane == null)
+                {
+                    return Vector3.zero;
+                }
+
+                return Get2DFacingDirection(twoDPlane.forward.normalized);
+            }
+
+            Vector3 direction = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+
+            if (direction.sqrMagnitude < 0.001f)
+            {
+                return Vector3.forward;
+            }
+
+            return direction.normalized;
+        }
+    }
+
     private bool hasAttackedThisSwing;
     private bool hasSlammedThisAttack;
 
@@ -49,7 +91,7 @@ public class EnemyCombat : MonoBehaviour
 
     public void ExecuteAttack(Transform target)
     {
-        if (target == null || hasAttackedThisSwing)
+        if (!isActiveAndEnabled || target == null || hasAttackedThisSwing)
             return;
 
         hasAttackedThisSwing = true;
@@ -75,19 +117,16 @@ public class EnemyCombat : MonoBehaviour
         }
 
         Vector3 planeNormal = twoDPlane.forward.normalized;
+        Vector3 facingDirection = Get2DFacingDirection(planeNormal);
 
         Quaternion boxRotation = Quaternion.LookRotation(
             planeNormal,
             Vector3.up);
 
-        Vector3 planeRight = Vector3.ProjectOnPlane(
-            twoDPlane.right,
-            Vector3.up).normalized;
-
         Vector3 attackCenter =
             transform.position +
-            planeRight * attackRange * 0.5f +
-            Vector3.up * 0.5f;
+            facingDirection * (attackRange * 0.5f) +
+            twoDPlane.up * 0.5f;
 
         Vector3 halfExtents = new Vector3(
             attackWidth2D * 0.5f,
@@ -98,43 +137,35 @@ public class EnemyCombat : MonoBehaviour
             attackCenter,
             halfExtents,
             boxRotation,
-            playerLayer,
+            GetPlayerLayerMask(),
             QueryTriggerInteraction.Ignore);
 
-        CheckForPlayerHit(hits, target, attackDamage);
+        CheckForPlayerHit(hits, target, true, facingDirection);
     }
 
     private void Perform3DAttack(Transform target)
     {
+        Vector3 facingDirection = Vector3.ProjectOnPlane(
+            transform.forward,
+            Vector3.up).normalized;
+
+        if (facingDirection.sqrMagnitude < 0.001f)
+        {
+            facingDirection = Vector3.forward;
+        }
+
         Vector3 attackCenter =
             transform.position +
-            transform.forward * attackRange * 0.5f +
+            facingDirection * (attackRange * 0.5f) +
             Vector3.up * 0.5f;
 
         Collider[] hits = Physics.OverlapSphere(
             attackCenter,
             attackRadius3D,
-            playerLayer,
+            GetPlayerLayerMask(),
             QueryTriggerInteraction.Ignore);
 
-        foreach (Collider hit in hits)
-        {
-            if (!IsTargetCollider(hit, target))
-                continue;
-
-            Vector3 direction = target.position - transform.position;
-            direction.y = 0f;
-
-            float angle = Vector3.Angle(
-                transform.forward,
-                direction);
-
-            if (angle <= attackAngle3D * 0.5f)
-            {
-                ApplyPlayerDamage(target, attackDamage);
-                return;
-            }
-        }
+        CheckForPlayerHit(hits, target, false, facingDirection);
     }
 
     // ==========================================
@@ -307,16 +338,136 @@ public void UpdateSlamTelegraphVisual(Transform target)
     private void CheckForPlayerHit(
         Collider[] hits,
         Transform target,
-        float damage)
+        bool isTwoD,
+        Vector3 facingDirection)
     {
         foreach (Collider hit in hits)
         {
-            if (IsTargetCollider(hit, target))
+            if (hit == null || !IsTargetCollider(hit, target))
             {
-                ApplyPlayerDamage(target, damage);
-                return;
+                continue;
+            }
+
+            Vector3 directionToPlayer =
+                hit.bounds.center - transform.position;
+
+            if (isTwoD)
+            {
+                Vector3 planeNormal = twoDPlane.forward.normalized;
+
+                float depthDifference = Mathf.Abs(Vector3.Dot(
+                    directionToPlayer,
+                    planeNormal));
+
+                if (depthDifference > attackDepth2D * 0.5f)
+                {
+                    continue;
+                }
+
+                directionToPlayer = Vector3.ProjectOnPlane(
+                    directionToPlayer,
+                    planeNormal);
+            }
+            else
+            {
+                directionToPlayer = Vector3.ProjectOnPlane(
+                    directionToPlayer,
+                    Vector3.up);
+
+                if (directionToPlayer.sqrMagnitude < 0.001f)
+                {
+                    continue;
+                }
+
+                float angle = Vector3.Angle(
+                    facingDirection,
+                    directionToPlayer.normalized);
+
+                if (angle > attackAngle3D * 0.5f)
+                {
+                    continue;
+                }
+            }
+
+            if (!TryGetDamageable(hit, target, out IDamageable damageable) ||
+                damageable.IsDead)
+            {
+                continue;
+            }
+
+            damageable.TakeDamage(attackDamage);
+
+            Debug.Log(
+                "Enemy hit player for " + attackDamage + " damage.",
+                this);
+
+            return;
+        }
+    }
+
+    private bool TryGetDamageable(
+       Collider hit,
+       Transform target,
+       out IDamageable damageable)
+    {
+        damageable = null;
+
+        MonoBehaviour[] hitComponents =
+            hit.GetComponentsInParent<MonoBehaviour>();
+
+        foreach (MonoBehaviour component in hitComponents)
+        {
+            if (component == null || !component.isActiveAndEnabled)
+            {
+                continue;
+            }
+
+            if (component is IDamageable receiver)
+            {
+                damageable = receiver;
+                return true;
             }
         }
+
+        MonoBehaviour[] targetComponents =
+            target.GetComponentsInParent<MonoBehaviour>();
+
+        foreach (MonoBehaviour component in targetComponents)
+        {
+            if (component == null || !component.isActiveAndEnabled)
+            {
+                continue;
+            }
+
+            if (component is IDamageable receiver)
+            {
+                damageable = receiver;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private Vector3 Get2DFacingDirection(Vector3 planeNormal)
+    {
+        Vector3 facingDirection = Vector3.ProjectOnPlane(
+            transform.forward,
+            planeNormal);
+
+        if (facingDirection.sqrMagnitude < 0.001f)
+        {
+            facingDirection = Vector3.ProjectOnPlane(
+                twoDPlane.right,
+                Vector3.up);
+        }
+
+        return facingDirection.normalized;
+    }
+
+    private int GetPlayerLayerMask()
+    {
+        return playerLayer.value == 0 ? ~0 : playerLayer.value;
     }
 
     private bool IsTargetCollider(
@@ -326,23 +477,6 @@ public void UpdateSlamTelegraphVisual(Transform target)
         return hit.transform == target ||
                hit.transform.IsChildOf(target);
     }
-
-    private void ApplyPlayerDamage(
-        Transform target,
-        float damage)
-    {
-        target.gameObject.SendMessage(
-            "TakeDamage",
-            damage,
-            SendMessageOptions.DontRequireReceiver);
-
-        Debug.Log(
-            "Enemy hit player for " + damage + " damage.");
-    }
-
-    // ==========================================
-    // ATTACK RESET
-    // ==========================================
 
     public void ResetAttack()
     {
@@ -362,15 +496,25 @@ public void UpdateSlamTelegraphVisual(Transform target)
     {
         if (currentPerspective == PerspectiveMode.TwoD)
         {
-            Vector3 center =
-                transform.position +
-                transform.forward * attackRange * 0.5f +
-                Vector3.up * 0.5f;
+            if (twoDPlane == null)
+            {
+                return;
+            }
+
+            Vector3 planeNormal = twoDPlane.forward.normalized;
+            Vector3 facingDirection = Get2DFacingDirection(planeNormal);
+            Vector3 center = transform.position +
+                facingDirection * (attackRange * 0.5f) +
+                twoDPlane.up * 0.5f;
 
             Gizmos.color = Color.yellow;
+            Gizmos.matrix = Matrix4x4.TRS(
+                center,
+                Quaternion.LookRotation(planeNormal, Vector3.up),
+                Vector3.one);
 
             Gizmos.DrawWireCube(
-                center,
+                Vector3.zero,
                 new Vector3(
                     attackWidth2D,
                     attackHeight2D,
@@ -378,9 +522,17 @@ public void UpdateSlamTelegraphVisual(Transform target)
         }
         else
         {
-            Vector3 center =
-                transform.position +
-                transform.forward * attackRange * 0.5f +
+            Vector3 facingDirection = Vector3.ProjectOnPlane(
+                transform.forward,
+                Vector3.up).normalized;
+
+            if (facingDirection.sqrMagnitude < 0.001f)
+            {
+                facingDirection = Vector3.forward;
+            }
+
+            Vector3 center = transform.position +
+                facingDirection * (attackRange * 0.5f) +
                 Vector3.up * 0.5f;
 
             Gizmos.color = Color.red;
@@ -444,5 +596,7 @@ public void UpdateSlamTelegraphVisual(Transform target)
 
             Gizmos.matrix = previousMatrix;
         }
+
+        Gizmos.matrix = Matrix4x4.identity;
     }
 }
