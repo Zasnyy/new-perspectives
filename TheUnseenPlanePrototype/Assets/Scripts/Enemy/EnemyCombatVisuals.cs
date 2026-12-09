@@ -160,7 +160,7 @@ public class EnemyCombatVisuals : MonoBehaviour
 
     private void HandleStateChanged(EnemyAIState state)
     {
-        bool shouldTelegraph = state == EnemyAIState.Telegraph;
+        bool shouldTelegraph = state == EnemyAIState.Telegraph || state == EnemyAIState.SlamTelegraph;
 
         SetTelegraphVisible(shouldTelegraph);
 
