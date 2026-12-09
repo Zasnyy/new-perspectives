@@ -324,7 +324,6 @@ MonoBehaviour:
   fadeDuration: 0.25
   faceCamera: 0
   targetCamera: {fileID: 0}
-  canvasGroup: {fileID: 0}
 --- !u!225 &94263939
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -2196,17 +2195,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4cbeb9de0d10644ba0ed46eb3326416, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDamageVignette
-  playerHealth: {fileID: 1886274212}
+  playerHealth: {fileID: 0}
   vignetteImage: {fileID: 0}
-  vignetteColor:
-    r: 0.65
-    g: 0.04
-    b: 0.04
-    a: 1
+  vignetteColor: {r: 0.65, g: 0.04, b: 0.04, a: 1}
   peakAlpha: 0.45
   fadeDuration: 0.4
-  generatedTexture: {fileID: 0}
-  generatedSprite: {fileID: 0}
 --- !u!114 &1536307721
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2308,7 +2301,6 @@ MonoBehaviour:
   fadeDuration: 0.25
   faceCamera: 1
   targetCamera: {fileID: 0}
-  canvasGroup: {fileID: 0}
 --- !u!225 &1567800827
 CanvasGroup:
   m_ObjectHideFlags: 0
