@@ -324,6 +324,7 @@ MonoBehaviour:
   fadeDuration: 0.25
   faceCamera: 0
   targetCamera: {fileID: 0}
+  canvasGroup: {fileID: 0}
 --- !u!225 &94263939
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -2055,6 +2056,96 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1485202353}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1510836716
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1510836719}
+  - component: {fileID: 1510836718}
+  - component: {fileID: 1510836717}
+  m_Layer: 6
+  m_Name: SlamTelegraphVisual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!23 &1510836717
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1510836716}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: f10d659e940214ac39a6da27e7742758, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1510836718
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1510836716}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1510836719
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1510836716}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1861491163}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1536307718
 GameObject:
   m_ObjectHideFlags: 0
@@ -2107,9 +2198,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDamageVignette
   playerHealth: {fileID: 1886274212}
   vignetteImage: {fileID: 0}
-  vignetteColor: {r: 0.65, g: 0.04, b: 0.04, a: 1}
+  vignetteColor:
+    r: 0.65
+    g: 0.04
+    b: 0.04
+    a: 1
   peakAlpha: 0.45
   fadeDuration: 0.4
+  generatedTexture: {fileID: 0}
+  generatedSprite: {fileID: 0}
 --- !u!114 &1536307721
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2211,6 +2308,7 @@ MonoBehaviour:
   fadeDuration: 0.25
   faceCamera: 1
   targetCamera: {fileID: 0}
+  canvasGroup: {fileID: 0}
 --- !u!225 &1567800827
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -2696,7 +2794,8 @@ MonoBehaviour:
   slamWidth: 5
   slamHeight: 4.5
   slamDepth: 1.2
-  slamTelegraphVisual: {fileID: 0}
+  slamOrigin: {fileID: 0}
+  slamTelegraphVisual: {fileID: 1510836716}
   twoDPlane: {fileID: 965403684}
   playerLayer:
     serializedVersion: 2
@@ -2717,7 +2816,7 @@ MonoBehaviour:
   moveSpeed: 3.5
   turnSpeed: 10
   gravity: -20
-  depthCorrectionSpeed: 2.5
+  depthTrackingSpeed: 3.5
   depthTolerance: 0.15
 --- !u!114 &1861491161
 MonoBehaviour:
@@ -2780,6 +2879,7 @@ Transform:
   - {fileID: 44564001}
   - {fileID: 1597933588}
   - {fileID: 1567800825}
+  - {fileID: 1510836719}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1861491164
@@ -2803,6 +2903,10 @@ MonoBehaviour:
   recoveryDuration: 1.3
   attackRange: 1.8
   maximumAttackDepthDifference: 0.3
+  slamTriggerRange: 5
+  slamTelegraphDuration: 1.2
+  slamAttackDuration: 0.3
+  slamCooldown: 6
 --- !u!114 &1861491165
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2847,6 +2951,7 @@ MonoBehaviour:
   attackAreaIndicatorPrefab: {fileID: 4079974380688548509, guid: 5ba5bd8669601a445846230aa5f300b4, type: 3}
   groundOffset: 0.03
   sectorSegments: 32
+  slamVisualThickness: 0.05
 --- !u!1 &1886274206
 GameObject:
   m_ObjectHideFlags: 0
