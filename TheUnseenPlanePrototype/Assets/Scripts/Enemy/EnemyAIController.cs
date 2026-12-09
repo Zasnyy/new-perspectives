@@ -93,6 +93,13 @@ public class EnemyAIController : MonoBehaviour
         if (currentState == EnemyAIState.Dead)
             return;
 
+        // Keep enemy depth aligned with the player in 2D,
+        // regardless of the current AI state or movement lock.
+        if (movement != null && detection != null)
+        {
+            movement.AlignDepthToTarget(detection.Player);
+        }
+
         switch (currentState)
         {
             case EnemyAIState.Idle:
@@ -204,7 +211,6 @@ public class EnemyAIController : MonoBehaviour
 
         float distance = GetAttackDistance();
 
-        // Ground slam: only if enabled.
         if (enableGroundSlam &&
             distance <= slamTriggerRange &&
             Time.time >= nextSlamTime)
@@ -214,7 +220,6 @@ public class EnemyAIController : MonoBehaviour
             return;
         }
 
-        // Stagger attack: only if enabled.
         if (enableStaggerAttack &&
             distance <= staggerTriggerRange &&
             Time.time >= nextStaggerTime)
@@ -224,7 +229,6 @@ public class EnemyAIController : MonoBehaviour
             return;
         }
 
-        // Basic attack remains available to every enemy.
         bool canAttack = distance <= attackRange;
 
         if (movement.CurrentPerspective == PerspectiveMode.TwoD)

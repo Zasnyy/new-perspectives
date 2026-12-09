@@ -5390,6 +5390,7 @@ MonoBehaviour:
   blockedFlashDuration: 0.35
   transitionOverlay: {fileID: 790816166}
   fadeDuration: 0.15
+  switchCooldown: 0.6
   startingPerspective: 1
   lockCursorDuringGameplay: 1
 --- !u!114 &1164529102
@@ -8629,6 +8630,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2722099287865317364, guid: bbd06db3f673a4205b1d17839bcd0ce5, type: 3}
+      propertyPath: twoDPlane
+      value: 
+      objectReference: {fileID: 965403684}
     - target: {fileID: 7091802674110456200, guid: bbd06db3f673a4205b1d17839bcd0ce5, type: 3}
       propertyPath: player
       value: 
