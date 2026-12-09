@@ -54,9 +54,58 @@ public class EnemyMovement : MonoBehaviour
         Debug.Log("Enemy movement perspective: " + mode);
     }
 
+    // ==========================================
+    // INDEPENDENT 2D DEPTH ALIGNMENT
+    // ==========================================
+
+    public void AlignDepthToTarget(Transform target)
+    {
+        if (currentPerspective != PerspectiveMode.TwoD)
+            return;
+
+        if (target == null ||
+            twoDPlane == null ||
+            !controller.enabled)
+            return;
+
+        Vector3 planeNormal = twoDPlane.forward.normalized;
+
+        float enemyDepth = Vector3.Dot(
+            transform.position - twoDPlane.position,
+            planeNormal
+        );
+
+        float playerDepth = Vector3.Dot(
+            target.position - twoDPlane.position,
+            planeNormal
+        );
+
+        float depthDifference = playerDepth - enemyDepth;
+
+        if (Mathf.Abs(depthDifference) <= depthTolerance)
+            return;
+
+        float depthStep = Mathf.Sign(depthDifference) *
+            Mathf.Min(
+                Mathf.Abs(depthDifference),
+                depthTrackingSpeed * Time.deltaTime
+            );
+
+        Vector3 depthMovement = planeNormal * depthStep;
+
+        // CharacterController keeps depth movement collision-aware.
+        controller.Move(depthMovement);
+    }
+
+    // ==========================================
+    // NORMAL MOVEMENT
+    // ==========================================
+
     public void MoveTowards(Transform target)
     {
-        if (!movementEnabled || target == null || !controller.enabled)
+        if (!movementEnabled ||
+            target == null ||
+            !controller.enabled)
             return;
 
         if (currentPerspective == PerspectiveMode.TwoD)
@@ -70,7 +119,7 @@ public class EnemyMovement : MonoBehaviour
     }
 
     // ==========================================
-    // 2D MOVEMENT AND PLAYER DEPTH TRACKING
+    // 2D HORIZONTAL MOVEMENT
     // ==========================================
 
     private void MoveIn2D(Transform target)
@@ -85,13 +134,11 @@ public class EnemyMovement : MonoBehaviour
             Vector3.up
         ).normalized;
 
-        // Calculate the player's position on the 2D plane.
         Vector3 targetOffset = target.position - twoDPlane.position;
 
         Vector3 projectedTarget = twoDPlane.position +
             Vector3.ProjectOnPlane(targetOffset, planeNormal);
 
-        // Horizontal movement towards the player.
         Vector3 planarDifference =
             projectedTarget - transform.position;
 
@@ -111,34 +158,6 @@ public class EnemyMovement : MonoBehaviour
             controller.Move(horizontalMovement);
         }
 
-        // Track the player's depth instead of returning
-        // to the enemy's original starting depth.
-        float enemyDepth = Vector3.Dot(
-            transform.position - twoDPlane.position,
-            planeNormal
-        );
-
-        float playerDepth = Vector3.Dot(
-            target.position - twoDPlane.position,
-            planeNormal
-        );
-
-        float depthDifference = playerDepth - enemyDepth;
-
-        if (Mathf.Abs(depthDifference) > depthTolerance)
-        {
-            float depthStep = Mathf.Sign(depthDifference) *
-                Mathf.Min(
-                    Mathf.Abs(depthDifference),
-                    depthTrackingSpeed * Time.deltaTime
-                );
-
-            Vector3 depthMovement = planeNormal * depthStep;
-
-            // Collision-aware depth tracking.
-            controller.Move(depthMovement);
-        }
-
         RotateTowards(planeRight * horizontalDifference);
     }
 
@@ -150,9 +169,7 @@ public class EnemyMovement : MonoBehaviour
     {
         Vector3 direction = target.position - transform.position;
 
-        // Keep horizontal movement on the ground.
         direction.y = 0f;
-
         direction = direction.normalized;
 
         Vector3 velocity = direction * moveSpeed;
