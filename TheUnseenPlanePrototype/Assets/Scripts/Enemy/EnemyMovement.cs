@@ -12,13 +12,9 @@ public class EnemyMovement : MonoBehaviour
     [SerializeField] private float turnSpeed = 10f;
     [SerializeField] private float gravity = -20f;
 
-    [Header("2D Movement")]
-    [SerializeField] private float depthCorrectionSpeed = 2.5f;
-    [SerializeField] private float depthTolerance = 0.15f;
-
-    [Header("Starting Depth")]
-    private float startingDepth;
-    private bool startingDepthInitialized;
+    [Header("Depth Tracking")]
+    [SerializeField] private float depthTrackingSpeed = 3.5f;
+    [SerializeField] private float depthTolerance = 0.05f;
 
     private CharacterController controller;
 
@@ -43,23 +39,7 @@ public class EnemyMovement : MonoBehaviour
                 "EnemyMovement: 2D Plane not assigned.",
                 this
             );
-            return;
         }
-
-        // Save the enemy's original depth relative to Plane2D.
-        Vector3 planeNormal = twoDPlane.forward.normalized;
-
-        startingDepth = Vector3.Dot(
-            transform.position - twoDPlane.position,
-            planeNormal
-        );
-
-        startingDepthInitialized = true;
-
-        Debug.Log("ENEMY STARTING POSITION: " + transform.position);
-        Debug.Log("SAVED STARTING DEPTH: " + startingDepth);
-        Debug.Log("PLANE POSITION: " + twoDPlane.position);
-        Debug.Log("PLANE NORMAL: " + planeNormal);
     }
 
     private void Update()
@@ -90,12 +70,12 @@ public class EnemyMovement : MonoBehaviour
     }
 
     // ==========================================
-    // 2D MOVEMENT AND DEPTH CORRECTION
+    // 2D MOVEMENT AND PLAYER DEPTH TRACKING
     // ==========================================
 
     private void MoveIn2D(Transform target)
     {
-        if (twoDPlane == null || !startingDepthInitialized)
+        if (twoDPlane == null)
             return;
 
         Vector3 planeNormal = twoDPlane.forward.normalized;
@@ -105,13 +85,13 @@ public class EnemyMovement : MonoBehaviour
             Vector3.up
         ).normalized;
 
-        // Project player position onto the 2D plane.
+        // Calculate the player's position on the 2D plane.
         Vector3 targetOffset = target.position - twoDPlane.position;
 
         Vector3 projectedTarget = twoDPlane.position +
             Vector3.ProjectOnPlane(targetOffset, planeNormal);
 
-        // Calculate horizontal direction towards player.
+        // Horizontal movement towards the player.
         Vector3 planarDifference =
             projectedTarget - transform.position;
 
@@ -120,7 +100,6 @@ public class EnemyMovement : MonoBehaviour
             planeRight
         );
 
-        // Move horizontally towards player.
         if (Mathf.Abs(horizontalDifference) > 0.05f)
         {
             Vector3 horizontalMovement =
@@ -132,31 +111,34 @@ public class EnemyMovement : MonoBehaviour
             controller.Move(horizontalMovement);
         }
 
-        // Recalculate depth after horizontal movement.
-        float currentDepth = Vector3.Dot(
+        // Track the player's depth instead of returning
+        // to the enemy's original starting depth.
+        float enemyDepth = Vector3.Dot(
             transform.position - twoDPlane.position,
             planeNormal
         );
 
-        // Compare current depth with original starting depth.
-        float depthDifference = startingDepth - currentDepth;
+        float playerDepth = Vector3.Dot(
+            target.position - twoDPlane.position,
+            planeNormal
+        );
 
-        // Correct depth independently.
+        float depthDifference = playerDepth - enemyDepth;
+
         if (Mathf.Abs(depthDifference) > depthTolerance)
         {
-            float correction = Mathf.Sign(depthDifference) *
+            float depthStep = Mathf.Sign(depthDifference) *
                 Mathf.Min(
                     Mathf.Abs(depthDifference),
-                    depthCorrectionSpeed * Time.deltaTime
+                    depthTrackingSpeed * Time.deltaTime
                 );
 
-            Vector3 depthMovement = planeNormal * correction;
+            Vector3 depthMovement = planeNormal * depthStep;
 
-            // Collision-aware movement towards original depth.
+            // Collision-aware depth tracking.
             controller.Move(depthMovement);
         }
 
-        // Face the player.
         RotateTowards(planeRight * horizontalDifference);
     }
 
