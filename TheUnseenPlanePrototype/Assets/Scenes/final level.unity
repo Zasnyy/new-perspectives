@@ -2679,6 +2679,10 @@ PrefabInstance:
       propertyPath: enemyMovement
       value: 
       objectReference: {fileID: 1591011839}
+    - target: {fileID: 7566859882126583680, guid: bbd06db3f673a4205b1d17839bcd0ce5, type: 3}
+      propertyPath: targetCamera
+      value: 
+      objectReference: {fileID: 161271360}
     - target: {fileID: 8320856181871585754, guid: bbd06db3f673a4205b1d17839bcd0ce5, type: 3}
       propertyPath: twoDPlane
       value: 
@@ -6291,6 +6295,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3543361540445036795, guid: a3472a6ac11704f2798d51c059534f6f, type: 3}
+      propertyPath: targetCamera
+      value: 
+      objectReference: {fileID: 161271360}
     - target: {fileID: 4607457261226356222, guid: a3472a6ac11704f2798d51c059534f6f, type: 3}
       propertyPath: perspectiveManager
       value: 
@@ -6307,6 +6315,10 @@ PrefabInstance:
       propertyPath: enemyMovement
       value: 
       objectReference: {fileID: 1129136415}
+    - target: {fileID: 6251949872656282835, guid: a3472a6ac11704f2798d51c059534f6f, type: 3}
+      propertyPath: maxHealth
+      value: 200
+      objectReference: {fileID: 0}
     - target: {fileID: 8315804455929864614, guid: a3472a6ac11704f2798d51c059534f6f, type: 3}
       propertyPath: twoDPlane
       value: 
@@ -8642,6 +8654,10 @@ PrefabInstance:
       propertyPath: enemyMovement
       value: 
       objectReference: {fileID: 1099293734}
+    - target: {fileID: 7566859882126583680, guid: bbd06db3f673a4205b1d17839bcd0ce5, type: 3}
+      propertyPath: targetCamera
+      value: 
+      objectReference: {fileID: 161271360}
     - target: {fileID: 8320856181871585754, guid: bbd06db3f673a4205b1d17839bcd0ce5, type: 3}
       propertyPath: twoDPlane
       value: 
