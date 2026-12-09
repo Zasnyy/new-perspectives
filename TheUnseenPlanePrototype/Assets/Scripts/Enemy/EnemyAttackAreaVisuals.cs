@@ -89,7 +89,7 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
     private void HandleStateChanged(EnemyAIState state)
     {
         // Only show the orange indicator for basic attacks.
-        if (state == EnemyAIState.Telegraph)
+        if (state == EnemyAIState.Telegraph || state == EnemyAIState.StaggerTelegraph)
         {
             ShowTelegraphArea();
         }

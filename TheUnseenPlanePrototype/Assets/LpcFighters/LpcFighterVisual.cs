@@ -99,8 +99,11 @@ public sealed class LpcFighterVisual : MonoBehaviour
 
     void EnemyState(EnemyAIState state)
     {
-        if (state == EnemyAIState.Telegraph || state == EnemyAIState.SlamTelegraph) strikeStart = Time.time;
-        if (state == EnemyAIState.Attack || state == EnemyAIState.SlamAttack)
+        if (state == EnemyAIState.Telegraph || state == EnemyAIState.SlamTelegraph 
+            || state == EnemyAIState.StaggerTelegraph) strikeStart = Time.time;
+        if (state == EnemyAIState.Attack || 
+            state == EnemyAIState.SlamAttack || 
+            state == EnemyAIState.StaggerAttack)
         {
             strikeAt = Time.time;
             strikeEnd = strikeAt + 0.32f;
