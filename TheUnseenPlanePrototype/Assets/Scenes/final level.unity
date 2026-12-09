@@ -4085,8 +4085,8 @@ Transform:
   m_GameObject: {fileID: 1000009655}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 50.57, y: 2.8, z: -25.88}
-  m_LocalScale: {x: 0.75122505, y: 5.988424, z: 4.0559444}
+  m_LocalPosition: {x: 50.57, y: 2.851, z: -25.88}
+  m_LocalScale: {x: 0.75122505, y: 5.3677835, z: 4.0559444}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 991768824}
@@ -6351,8 +6351,8 @@ Transform:
   m_GameObject: {fileID: 1643470994}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 50.57, y: 2.8, z: -30.086}
-  m_LocalScale: {x: 0.75122505, y: 5.988424, z: 4.033513}
+  m_LocalPosition: {x: 50.57, y: 2.851, z: -30.086}
+  m_LocalScale: {x: 0.75122505, y: 5.3677835, z: 4.033513}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 991768824}
@@ -6717,7 +6717,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 882a24d0deefe6b4c87247b1c5560095, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 0ede7ee43f1d7bd43b79172ce6da8d7d, type: 2}
+      objectReference: {fileID: 2100000, guid: 22e66243567e7b243a93ef702344ab64, type: 2}
     - target: {fileID: 919132149155446097, guid: 882a24d0deefe6b4c87247b1c5560095, type: 3}
       propertyPath: m_Name
       value: trial throne
