@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 
@@ -9,6 +10,8 @@ public enum EnemyAIState
     Attack,
     SlamTelegraph,
     SlamAttack,
+    StaggerTelegraph,
+    StaggerAttack,
     Recovery,
     Dead
 }
@@ -38,14 +41,22 @@ public class EnemyAIController : MonoBehaviour
     [SerializeField] private float slamAttackDuration = 0.3f;
     [SerializeField] private float slamCooldown = 6f;
 
+    [Header("Stagger Attack Settings")]
+    [SerializeField] private float staggerTriggerRange = 2.5f;
+    [SerializeField] private float staggerTelegraphDuration = 0.8f;
+    [SerializeField] private float staggerAttackDuration = 0.25f;
+    [SerializeField] private float staggerCooldown = 8f;
+
     private EnemyAIState currentState = EnemyAIState.Idle;
 
     private float stateTimer;
     private float nextSlamTime;
+    private float nextStaggerTime;
 
     private Transform target;
 
     private bool slamExecuted;
+    private bool staggerExecuted;
 
     public EnemyAIState CurrentState => currentState;
 
@@ -69,9 +80,7 @@ public class EnemyAIController : MonoBehaviour
     private void Update()
     {
         if (health != null && health.IsDead)
-        {
             ChangeState(EnemyAIState.Dead);
-        }
 
         if (currentState == EnemyAIState.Dead)
             return;
@@ -102,15 +111,19 @@ public class EnemyAIController : MonoBehaviour
                 UpdateSlamAttack();
                 break;
 
+            case EnemyAIState.StaggerTelegraph:
+                UpdateStaggerTelegraph();
+                break;
+
+            case EnemyAIState.StaggerAttack:
+                UpdateStaggerAttack();
+                break;
+
             case EnemyAIState.Recovery:
                 UpdateRecovery();
                 break;
         }
     }
-
-    // ==========================================
-    // IDLE
-    // ==========================================
 
     private void UpdateIdle()
     {
@@ -123,10 +136,6 @@ public class EnemyAIController : MonoBehaviour
             ChangeState(EnemyAIState.Chase);
         }
     }
-
-    // ==========================================
-    // CHASE
-    // ==========================================
 
     private void UpdateChase()
     {
@@ -150,18 +159,23 @@ public class EnemyAIController : MonoBehaviour
 
         float distance = GetAttackDistance();
 
-        // Prioritize ground slam when available.
-
+        // Ground slam has priority at its longer range.
         if (distance <= slamTriggerRange &&
             Time.time >= nextSlamTime)
         {
             movement.FaceTarget(target);
-
             ChangeState(EnemyAIState.SlamTelegraph);
             return;
         }
 
-        // Existing basic attack logic.
+        // Stagger is a close-range attack.
+        if (distance <= staggerTriggerRange &&
+            Time.time >= nextStaggerTime)
+        {
+            movement.FaceTarget(target);
+            ChangeState(EnemyAIState.StaggerTelegraph);
+            return;
+        }
 
         bool canAttack = distance <= attackRange;
 
@@ -178,18 +192,12 @@ public class EnemyAIController : MonoBehaviour
         }
     }
 
-    // ==========================================
-    // BASIC ATTACK
-    // ==========================================
-
     private void UpdateTelegraph()
     {
         stateTimer += Time.deltaTime;
 
         if (stateTimer >= telegraphDuration)
-        {
             ChangeState(EnemyAIState.Attack);
-        }
     }
 
     private void UpdateAttack()
@@ -197,59 +205,35 @@ public class EnemyAIController : MonoBehaviour
         if (stateTimer <= 0f)
         {
             if (combat != null && target != null)
-            {
                 combat.ExecuteAttack(target);
-            }
         }
 
         stateTimer += Time.deltaTime;
 
         if (stateTimer >= attackDuration)
-        {
             ChangeState(EnemyAIState.Recovery);
-        }
     }
-
-    // ==========================================
-    // GROUND SLAM TELEGRAPH
-    // ==========================================
 
     private void UpdateSlamTelegraph()
     {
-        // Keep the enemy facing the player.
-
         if (target != null && movement != null)
-        {
             movement.FaceTarget(target);
-        }
-
-        // Keep the red visual aligned with the actual hitbox.
 
         if (combat != null)
-        {
             combat.UpdateSlamTelegraphVisual(target);
-        }
 
         stateTimer += Time.deltaTime;
 
         if (stateTimer >= slamTelegraphDuration)
-        {
             ChangeState(EnemyAIState.SlamAttack);
-        }
     }
-
-    // ==========================================
-    // GROUND SLAM ATTACK
-    // ==========================================
 
     private void UpdateSlamAttack()
     {
         if (!slamExecuted)
         {
             if (combat != null && target != null)
-            {
                 combat.ExecuteSlamAttack(target);
-            }
 
             slamExecuted = true;
         }
@@ -257,14 +241,35 @@ public class EnemyAIController : MonoBehaviour
         stateTimer += Time.deltaTime;
 
         if (stateTimer >= slamAttackDuration)
-        {
             ChangeState(EnemyAIState.Recovery);
-        }
     }
 
-    // ==========================================
-    // RECOVERY
-    // ==========================================
+    private void UpdateStaggerTelegraph()
+    {
+        if (target != null && movement != null)
+            movement.FaceTarget(target);
+
+        stateTimer += Time.deltaTime;
+
+        if (stateTimer >= staggerTelegraphDuration)
+            ChangeState(EnemyAIState.StaggerAttack);
+    }
+
+    private void UpdateStaggerAttack()
+    {
+        if (!staggerExecuted)
+        {
+            if (combat != null && target != null)
+                combat.ExecuteStaggerAttack(target);
+
+            staggerExecuted = true;
+        }
+
+        stateTimer += Time.deltaTime;
+
+        if (stateTimer >= staggerAttackDuration)
+            ChangeState(EnemyAIState.Recovery);
+    }
 
     private void UpdateRecovery()
     {
@@ -276,6 +281,7 @@ public class EnemyAIController : MonoBehaviour
             {
                 combat.ResetAttack();
                 combat.ResetSlamAttack();
+                combat.ResetStaggerAttack();
             }
 
             if (target == null || detection.ShouldLoseTarget())
@@ -290,19 +296,13 @@ public class EnemyAIController : MonoBehaviour
         }
     }
 
-    // ==========================================
-    // ATTACK DISTANCE
-    // ==========================================
-
     private float GetAttackDistance()
     {
         if (target == null || movement == null)
             return Mathf.Infinity;
 
         if (movement.CurrentPerspective == PerspectiveMode.TwoD)
-        {
             return movement.Get2DPlanarDistance(target);
-        }
 
         Vector3 difference = target.position - transform.position;
         difference.y = 0f;
@@ -310,16 +310,10 @@ public class EnemyAIController : MonoBehaviour
         return difference.magnitude;
     }
 
-    // ==========================================
-    // STATE MANAGEMENT
-    // ==========================================
-
     private void ChangeState(EnemyAIState newState)
     {
         if (currentState == newState)
             return;
-
-        // Hide the visual whenever we leave the telegraph state.
 
         if (currentState == EnemyAIState.SlamTelegraph &&
             newState != EnemyAIState.SlamTelegraph)
@@ -355,13 +349,8 @@ public class EnemyAIController : MonoBehaviour
                 if (movement != null)
                     movement.SetMovementEnabled(false);
 
-                // Start cooldown.
-
                 nextSlamTime = Time.time + slamCooldown;
-
                 slamExecuted = false;
-
-                // Show the red warning block.
 
                 if (combat != null)
                     combat.ShowSlamTelegraph(target);
@@ -369,6 +358,23 @@ public class EnemyAIController : MonoBehaviour
                 break;
 
             case EnemyAIState.SlamAttack:
+
+                if (movement != null)
+                    movement.SetMovementEnabled(false);
+
+                break;
+
+            case EnemyAIState.StaggerTelegraph:
+
+                if (movement != null)
+                    movement.SetMovementEnabled(false);
+
+                nextStaggerTime = Time.time + staggerCooldown;
+                staggerExecuted = false;
+
+                break;
+
+            case EnemyAIState.StaggerAttack:
 
                 if (movement != null)
                     movement.SetMovementEnabled(false);

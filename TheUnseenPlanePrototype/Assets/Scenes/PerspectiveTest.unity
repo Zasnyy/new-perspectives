@@ -2788,6 +2788,13 @@ MonoBehaviour:
   slamDepth: 1.2
   slamOrigin: {fileID: 0}
   slamTelegraphVisual: {fileID: 1510836716}
+  staggerDamage: 10
+  staggerRange: 2.5
+  staggerWidth2D: 2.5
+  staggerHeight2D: 2
+  staggerDepth2D: 1
+  staggerRadius3D: 2.5
+  playerStunDuration: 1.5
   twoDPlane: {fileID: 965403684}
   playerLayer:
     serializedVersion: 2
@@ -2899,6 +2906,10 @@ MonoBehaviour:
   slamTelegraphDuration: 1.2
   slamAttackDuration: 0.3
   slamCooldown: 6
+  staggerTriggerRange: 2.5
+  staggerTelegraphDuration: 0.8
+  staggerAttackDuration: 0.25
+  staggerCooldown: 8
 --- !u!114 &1861491165
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2943,7 +2954,6 @@ MonoBehaviour:
   attackAreaIndicatorPrefab: {fileID: 4079974380688548509, guid: 5ba5bd8669601a445846230aa5f300b4, type: 3}
   groundOffset: 0.03
   sectorSegments: 32
-  slamVisualThickness: 0.05
 --- !u!1 &1886274206
 GameObject:
   m_ObjectHideFlags: 0
@@ -2962,6 +2972,7 @@ GameObject:
   - component: {fileID: 1886274212}
   - component: {fileID: 1886274215}
   - component: {fileID: 1886274216}
+  - component: {fileID: 1886274217}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -3178,6 +3189,21 @@ MonoBehaviour:
   attackTrigger: Attack
   hitEffectPrefab: {fileID: 1295119514847345290, guid: de24b2ee87659424286bf0fec545b1f5, type: 3}
   hitEffectLifetime: 2
+--- !u!114 &1886274217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886274206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be024a62e75fb4587830f3b9cf096288, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStagger
+  playerMovement: {fileID: 1886274211}
+  playerCombat: {fileID: 1886274214}
+  playerHealth: {fileID: 1886274212}
 --- !u!1 &1894294441
 GameObject:
   m_ObjectHideFlags: 0

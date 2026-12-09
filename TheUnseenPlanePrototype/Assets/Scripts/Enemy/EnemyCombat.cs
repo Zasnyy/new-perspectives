@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class EnemyCombat : MonoBehaviour
@@ -29,6 +30,15 @@ public class EnemyCombat : MonoBehaviour
     [Header("Slam Telegraph Visual")]
     [SerializeField] private GameObject slamTelegraphVisual;
 
+    [Header("Stagger Attack Settings")]
+    [SerializeField] private float staggerDamage = 10f;
+    [SerializeField] private float staggerRange = 2.5f;
+    [SerializeField] private float staggerWidth2D = 2.5f;
+    [SerializeField] private float staggerHeight2D = 2f;
+    [SerializeField] private float staggerDepth2D = 1f;
+    [SerializeField] private float staggerRadius3D = 2.5f;
+    [SerializeField] private float playerStunDuration = 1.5f;
+
     [Header("References")]
     [SerializeField] private Transform twoDPlane;
 
@@ -50,6 +60,8 @@ public class EnemyCombat : MonoBehaviour
     public float SlamWidth => slamWidth;
     public float SlamHeight => slamHeight;
     public float SlamDepth => slamDepth;
+
+    public float StaggerRange => staggerRange;
 
     public Vector3 CurrentFacingDirection
     {
@@ -76,6 +88,7 @@ public class EnemyCombat : MonoBehaviour
 
     private bool hasAttackedThisSwing;
     private bool hasSlammedThisAttack;
+    private bool hasStaggeredThisAttack;
 
     private Transform SlamPositionTransform =>
         slamOrigin != null ? slamOrigin : transform;
@@ -214,10 +227,6 @@ public class EnemyCombat : MonoBehaviour
             this);
     }
 
-    // ==========================================
-    // SHARED SLAM POSITION CALCULATION
-    // ==========================================
-
     private void GetSlamAttackGeometry(
         Transform target,
         out Vector3 attackCenter,
@@ -233,12 +242,10 @@ public class EnemyCombat : MonoBehaviour
 
         Vector3 originPosition = originTransform.position;
 
-        // Calculate the direction from the enemy to the player.
         Vector3 directionToPlayer = target != null
             ? target.position - originPosition
             : originTransform.forward;
 
-        // Only use the horizontal direction along the gameplay plane.
         directionToPlayer = Vector3.ProjectOnPlane(
             directionToPlayer,
             planeNormal);
@@ -255,8 +262,6 @@ public class EnemyCombat : MonoBehaviour
         }
         else
         {
-            // Fallback when enemy and player have almost identical
-            // horizontal positions.
             Vector3 facing = Vector3.ProjectOnPlane(
                 originTransform.forward,
                 planeNormal);
@@ -266,16 +271,12 @@ public class EnemyCombat : MonoBehaviour
                 planeRight) >= 0f ? 1f : -1f;
         }
 
-        // Start from the enemy's actual world position.
-        // Do not project this onto the 2D plane's centre depth.
         Vector3 groundPosition = originPosition;
 
-        // Extend the slam from the enemy toward the player.
         groundPosition += planeRight *
                           directionSign *
                           (slamWidth * 0.5f);
 
-        // Keep the hitbox at the enemy's current ground level.
         attackCenter = groundPosition;
         attackCenter.y = originPosition.y + slamHeight * 0.5f;
 
@@ -315,8 +316,6 @@ public class EnemyCombat : MonoBehaviour
             out Vector3 attackCenter,
             out Quaternion attackRotation);
 
-        // Keep the visual on the enemy's ground level,
-        // using the same X/Z centre as the damage hitbox.
         Vector3 visualPosition = attackCenter;
         visualPosition.y = SlamPositionTransform.position.y + 0.03f;
 
@@ -324,7 +323,6 @@ public class EnemyCombat : MonoBehaviour
             visualPosition,
             attackRotation);
 
-        // Visual dimensions are slightly smaller than the hitbox.
         slamTelegraphVisual.transform.localScale = new Vector3(
             slamWidth * 0.7f,
             0.05f,
@@ -335,6 +333,120 @@ public class EnemyCombat : MonoBehaviour
     {
         if (slamTelegraphVisual != null)
             slamTelegraphVisual.SetActive(false);
+    }
+
+    // ==========================================
+    // STAGGER ATTACK
+    // ==========================================
+
+    public void ExecuteStaggerAttack(Transform target)
+    {
+        if (!isActiveAndEnabled ||
+            target == null ||
+            hasStaggeredThisAttack)
+        {
+            return;
+        }
+
+        hasStaggeredThisAttack = true;
+
+        Collider[] hits;
+
+        if (currentPerspective == PerspectiveMode.TwoD)
+        {
+            if (twoDPlane == null)
+            {
+                Debug.LogError(
+                    "EnemyCombat: 2D Plane not assigned for stagger.",
+                    this);
+                return;
+            }
+
+            Vector3 planeNormal = twoDPlane.forward.normalized;
+            Vector3 facingDirection = Get2DFacingDirection(planeNormal);
+
+            Quaternion boxRotation = Quaternion.LookRotation(
+                planeNormal,
+                Vector3.up);
+
+            Vector3 attackCenter =
+                transform.position +
+                facingDirection * (staggerRange * 0.5f) +
+                twoDPlane.up * 0.5f;
+
+            Vector3 halfExtents = new Vector3(
+                staggerWidth2D * 0.5f,
+                staggerHeight2D * 0.5f,
+                staggerDepth2D * 0.5f);
+
+            hits = Physics.OverlapBox(
+                attackCenter,
+                halfExtents,
+                boxRotation,
+                GetPlayerLayerMask(),
+                QueryTriggerInteraction.Ignore);
+        }
+        else
+        {
+            Vector3 facingDirection = Vector3.ProjectOnPlane(
+                transform.forward,
+                Vector3.up).normalized;
+
+            if (facingDirection.sqrMagnitude < 0.001f)
+                facingDirection = Vector3.forward;
+
+            Vector3 attackCenter =
+                transform.position +
+                facingDirection * (staggerRange * 0.5f) +
+                Vector3.up * 0.5f;
+
+            hits = Physics.OverlapSphere(
+                attackCenter,
+                staggerRadius3D,
+                GetPlayerLayerMask(),
+                QueryTriggerInteraction.Ignore);
+        }
+
+        foreach (Collider hit in hits)
+        {
+            if (hit == null || !IsTargetCollider(hit, target))
+                continue;
+
+            if (!TryGetDamageable(hit, target, out IDamageable damageable) ||
+                damageable.IsDead)
+            {
+                continue;
+            }
+
+            PlayerStagger playerStagger =
+                target.GetComponentInParent<PlayerStagger>();
+
+            if (playerStagger == null)
+            {
+                Debug.LogWarning(
+                    "PlayerStagger component was not found on the target.",
+                    this);
+                return;
+            }
+
+            // Only apply damage and stun if the player is not already
+            // staggered. This prevents repeated stun applications.
+            if (!playerStagger.ApplyStagger(playerStunDuration))
+                return;
+
+            damageable.TakeDamage(staggerDamage);
+
+            Debug.Log(
+                "Enemy stagger attack hit player. Damage: " +
+                staggerDamage +
+                " | Stun duration: " +
+                playerStunDuration,
+                this);
+
+            return;
+        }
+
+        Debug.Log("Enemy stagger attack missed.", this);
     }
 
     // ==========================================
@@ -400,10 +512,6 @@ public class EnemyCombat : MonoBehaviour
             return;
         }
     }
-
-    // ==========================================
-    // DAMAGE DETECTION - CUSTOM DAMAGE
-    // ==========================================
 
     private void CheckForPlayerHit(
         Collider[] hits,
@@ -516,6 +624,11 @@ public class EnemyCombat : MonoBehaviour
         hasSlammedThisAttack = false;
     }
 
+    public void ResetStaggerAttack()
+    {
+        hasStaggeredThisAttack = false;
+    }
+
     // ==========================================
     // GIZMOS
     // ==========================================
@@ -563,26 +676,30 @@ public class EnemyCombat : MonoBehaviour
 
             Gizmos.color = Color.red;
 
-            Gizmos.DrawWireSphere(
+            Gizmos.matrix = Matrix4x4.TRS(
                 center,
+                Quaternion.LookRotation(facingDirection, Vector3.up),
+                Vector3.one);
+
+            Gizmos.DrawWireSphere(
+                Vector3.zero,
                 attackRadius3D);
         }
 
-        // Slam hitbox visualization.
+        Gizmos.matrix = Matrix4x4.identity;
+
         if (twoDPlane != null)
         {
             GetSlamAttackGeometry(
                 null,
-                out Vector3 center,
-                out Quaternion rotation);
+                out Vector3 slamCenter,
+                out Quaternion slamRotation);
 
             Gizmos.color = Color.magenta;
 
-            Matrix4x4 previousMatrix = Gizmos.matrix;
-
             Gizmos.matrix = Matrix4x4.TRS(
-                center,
-                rotation,
+                slamCenter,
+                slamRotation,
                 Vector3.one);
 
             Gizmos.DrawWireCube(
@@ -592,7 +709,52 @@ public class EnemyCombat : MonoBehaviour
                     slamHeight,
                     slamDepth));
 
-            Gizmos.matrix = previousMatrix;
+            Gizmos.matrix = Matrix4x4.identity;
+        }
+
+        // Stagger hitbox preview.
+        Gizmos.color = Color.cyan;
+
+        if (currentPerspective == PerspectiveMode.TwoD && twoDPlane != null)
+        {
+            Vector3 facing = Get2DFacingDirection(
+                twoDPlane.forward.normalized);
+
+            Vector3 staggerCenter = transform.position +
+                facing * (staggerRange * 0.5f) +
+                twoDPlane.up * 0.5f;
+
+            Gizmos.matrix = Matrix4x4.TRS(
+                staggerCenter,
+                Quaternion.LookRotation(
+                    twoDPlane.forward.normalized,
+                    Vector3.up),
+                Vector3.one);
+
+            Gizmos.DrawWireCube(
+                Vector3.zero,
+                new Vector3(
+                    staggerWidth2D,
+                    staggerHeight2D,
+                    staggerDepth2D));
+        }
+        else
+        {
+            Vector3 facing = Vector3.ProjectOnPlane(
+                transform.forward,
+                Vector3.up).normalized;
+
+            if (facing.sqrMagnitude < 0.001f)
+                facing = Vector3.forward;
+
+            Vector3 staggerCenter = transform.position +
+                facing * (staggerRange * 0.5f) +
+                Vector3.up * 0.5f;
+
+            Gizmos.matrix = Matrix4x4.identity;
+            Gizmos.DrawWireSphere(
+                staggerCenter,
+                staggerRadius3D);
         }
 
         Gizmos.matrix = Matrix4x4.identity;
