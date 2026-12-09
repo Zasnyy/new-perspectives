@@ -25,6 +25,10 @@ public class EnemyAIController : MonoBehaviour
     [SerializeField] private EnemyCombat combat;
     [SerializeField] private EnemyHealth health;
 
+    [Header("Attack Configuration")]
+    [SerializeField] private bool enableGroundSlam = true;
+    [SerializeField] private bool enableStaggerAttack = true;
+
     [Header("Basic Attack Timing")]
     [SerializeField] private float telegraphDuration = 0.7f;
     [SerializeField] private float attackDuration = 0.2f;
@@ -200,8 +204,9 @@ public class EnemyAIController : MonoBehaviour
 
         float distance = GetAttackDistance();
 
-        // Ground slam has priority.
-        if (distance <= slamTriggerRange &&
+        // Ground slam: only if enabled.
+        if (enableGroundSlam &&
+            distance <= slamTriggerRange &&
             Time.time >= nextSlamTime)
         {
             movement.FaceTarget(target);
@@ -209,8 +214,9 @@ public class EnemyAIController : MonoBehaviour
             return;
         }
 
-        // Close-range stagger attack.
-        if (distance <= staggerTriggerRange &&
+        // Stagger attack: only if enabled.
+        if (enableStaggerAttack &&
+            distance <= staggerTriggerRange &&
             Time.time >= nextStaggerTime)
         {
             movement.FaceTarget(target);
@@ -218,6 +224,7 @@ public class EnemyAIController : MonoBehaviour
             return;
         }
 
+        // Basic attack remains available to every enemy.
         bool canAttack = distance <= attackRange;
 
         if (movement.CurrentPerspective == PerspectiveMode.TwoD)
