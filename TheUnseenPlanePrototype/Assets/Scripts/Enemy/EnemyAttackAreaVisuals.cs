@@ -2,8 +2,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Displays the enemy's attack area during its telegraph state.
-/// Supports basic attacks and ground slam attacks.
+/// Displays the enemy's attack area during basic attack telegraphs.
+/// Ground slam warnings are handled separately by EnemyCombat.
 /// </summary>
 public class EnemyAttackAreaVisuals : MonoBehaviour
 {
@@ -20,14 +20,9 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
     [SerializeField, Range(8, 64)]
     private int sectorSegments = 32;
 
-    [Header("Slam Visual")]
-    [SerializeField] private float slamVisualThickness = 0.05f;
-
     private CombatAreaIndicator attackAreaIndicator;
 
     private bool isShowing;
-    private EnemyAIState displayedState;
-    private PerspectiveMode displayedPerspective;
 
     private void Awake()
     {
@@ -40,12 +35,20 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
         if (attackAreaIndicatorPrefab != null)
         {
             attackAreaIndicator = Instantiate(
-                attackAreaIndicatorPrefab);
+                attackAreaIndicatorPrefab
+            );
 
             attackAreaIndicator.name =
                 "EnemyAttackAreaIndicator";
 
             attackAreaIndicator.Hide();
+        }
+        else
+        {
+            Debug.LogError(
+                "EnemyAttackAreaVisuals: Attack Area Indicator Prefab is missing.",
+                this
+            );
         }
     }
 
@@ -66,8 +69,7 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
         if (!isShowing || enemyCombat == null)
             return;
 
-        // Update the indicator position and facing every frame.
-        UpdateTelegraphArea();
+        UpdateBasicAttackArea();
     }
 
     private void OnDisable()
@@ -86,14 +88,15 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
 
     private void HandleStateChanged(EnemyAIState state)
     {
-        if (state == EnemyAIState.Telegraph ||
-            state == EnemyAIState.SlamTelegraph)
+        // Only show the orange indicator for basic attacks.
+        if (state == EnemyAIState.Telegraph)
         {
-            displayedState = state;
             ShowTelegraphArea();
         }
         else
         {
+            // This also hides the orange indicator during
+            // SlamTelegraph and SlamAttack.
             HideTelegraphArea();
         }
     }
@@ -106,19 +109,11 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
 
         isShowing = true;
 
-        displayedPerspective = enemyCombat.CurrentPerspective;
-
-        UpdateTelegraphArea();
+        UpdateBasicAttackArea();
     }
 
-    private void UpdateTelegraphArea()
+    private void UpdateBasicAttackArea()
     {
-        if (displayedState == EnemyAIState.SlamTelegraph)
-        {
-            ShowSlamAttackArea();
-            return;
-        }
-
         if (enemyCombat.CurrentPerspective == PerspectiveMode.TwoD)
         {
             Show2DAttackArea();
@@ -140,7 +135,8 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
         {
             Debug.LogWarning(
                 "EnemyAttackAreaVisuals requires a 2D Plane.",
-                this);
+                this
+            );
 
             HideTelegraphArea();
             return;
@@ -156,16 +152,19 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
         Vector3 size = new Vector3(
             enemyCombat.AttackWidth2D,
             enemyCombat.AttackHeight2D,
-            enemyCombat.AttackDepth2D);
+            enemyCombat.AttackDepth2D
+        );
 
         Quaternion rotation = Quaternion.LookRotation(
             plane.forward.normalized,
-            Vector3.up);
+            Vector3.up
+        );
 
         attackAreaIndicator.ShowBox(
             center,
             rotation,
-            size);
+            size
+        );
     }
 
     /// <summary>
@@ -189,79 +188,13 @@ public class EnemyAttackAreaVisuals : MonoBehaviour
             Vector3.up,
             radius,
             enemyCombat.AttackAngle3D,
-            sectorSegments);
+            sectorSegments
+        );
     }
 
     /// <summary>
-    /// Displays the ground slam warning area.
-    /// The indicator is projected onto the 2D plane,
-    /// regardless of the current player perspective.
+    /// Hides the basic attack indicator.
     /// </summary>
-    private void ShowSlamAttackArea()
-    {
-        Transform plane = enemyCombat.TwoDPlane;
-
-        if (plane == null)
-        {
-            Debug.LogWarning(
-                "EnemyAttackAreaVisuals: 2D Plane not assigned.",
-                this);
-
-            HideTelegraphArea();
-            return;
-        }
-
-        Vector3 planeNormal = plane.forward.normalized;
-
-        Vector3 planeRight = Vector3.ProjectOnPlane(
-            plane.right,
-            Vector3.up).normalized;
-
-        Vector3 facingDirection =
-            enemyCombat.CurrentFacingDirection;
-
-        float facing = Vector3.Dot(
-            facingDirection,
-            planeRight);
-
-        if (Mathf.Abs(facing) < 0.01f)
-            facing = 1f;
-
-        float directionSign = Mathf.Sign(facing);
-
-        // Project the enemy position onto the ground plane.
-        Vector3 center = transform.position;
-
-        float depth = Vector3.Dot(
-            center - plane.position,
-            planeNormal);
-
-        center -= planeNormal * depth;
-
-        // Move the warning area in front of the enemy.
-        center += planeRight *
-                  directionSign *
-                  (enemyCombat.SlamWidth * 0.5f);
-
-        // Keep the visual just above the ground.
-        center.y = plane.position.y + groundOffset;
-
-        Quaternion rotation = Quaternion.LookRotation(
-            planeNormal,
-            Vector3.up);
-
-        // A thin rectangular warning area.
-        Vector3 size = new Vector3(
-            enemyCombat.SlamWidth,
-            slamVisualThickness,
-            enemyCombat.SlamDepth);
-
-        attackAreaIndicator.ShowBox(
-            center,
-            rotation,
-            size);
-    }
-
     private void HideTelegraphArea()
     {
         isShowing = false;

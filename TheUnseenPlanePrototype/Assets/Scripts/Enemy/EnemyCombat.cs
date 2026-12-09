@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class EnemyCombat : MonoBehaviour
@@ -267,24 +266,18 @@ public class EnemyCombat : MonoBehaviour
                 planeRight) >= 0f ? 1f : -1f;
         }
 
-        // Project the actual enemy origin onto the gameplay plane.
+        // Start from the enemy's actual world position.
+        // Do not project this onto the 2D plane's centre depth.
         Vector3 groundPosition = originPosition;
 
-        float depth = Vector3.Dot(
-            groundPosition - twoDPlane.position,
-            planeNormal);
-
-        groundPosition -= planeNormal * depth;
-
-        // Position the centre of the slam rectangle halfway
-        // along its length, extending from the enemy toward the player.
+        // Extend the slam from the enemy toward the player.
         groundPosition += planeRight *
                           directionSign *
                           (slamWidth * 0.5f);
 
-        // Centre the tall hitbox vertically.
+        // Keep the hitbox at the enemy's current ground level.
         attackCenter = groundPosition;
-        attackCenter.y = twoDPlane.position.y + slamHeight * 0.5f;
+        attackCenter.y = originPosition.y + slamHeight * 0.5f;
 
         attackRotation = Quaternion.LookRotation(
             planeNormal,
@@ -322,16 +315,16 @@ public class EnemyCombat : MonoBehaviour
             out Vector3 attackCenter,
             out Quaternion attackRotation);
 
-        // Put the visual on the ground while keeping
-        // the same horizontal centre as the damage hitbox.
+        // Keep the visual on the enemy's ground level,
+        // using the same X/Z centre as the damage hitbox.
         Vector3 visualPosition = attackCenter;
-        visualPosition.y = twoDPlane.position.y + 0.03f;
+        visualPosition.y = SlamPositionTransform.position.y + 0.03f;
 
         slamTelegraphVisual.transform.SetPositionAndRotation(
             visualPosition,
             attackRotation);
 
-        // The visual is slightly smaller than the actual hitbox.
+        // Visual dimensions are slightly smaller than the hitbox.
         slamTelegraphVisual.transform.localScale = new Vector3(
             slamWidth * 0.7f,
             0.05f,
